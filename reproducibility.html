@@ -7,6 +7,7 @@
   <link rel="canonical" href="https://pcag-lab.org/reproducibility.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="site.js"></script>
 </head>
 <body class="reproducibility"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="shell header-inner">
@@ -14,7 +15,7 @@
   <nav class="main-nav" aria-label="Main navigation"><a href="index.html#research">Research</a><a href="index.html#rescaling">Experiments</a><a href="index.html#cost">Cost</a><a href="index.html#reproduction">Reproduce</a><a href="index.html#contact">Contact</a></nav>
   <div class="header-actions"><a class="language" href="zh/index.html" lang="zh-CN" hreflang="zh-CN">中文</a><a class="github" href="https://github.com/maomuxz/PCAG-Transformer">GitHub <span aria-hidden="true">↗</span></a></div>
 </div></header>
-<main id="main" class="paper notes-page" tabindex="-1"><div class="shell">
+<div class="reading-progress" aria-hidden="true"></div><main id="main" class="paper notes-page" tabindex="-1"><div class="shell">
     <div class="notes-intro"><p><a href="index.html">PCAG</a> / Evidence and reproducibility</p><h1>Evidence and reproducibility</h1><p>This guide separates the comparisons visible in the figures from checks that require the underlying run records. The <a href="#public-checks">public checks</a> work directly in this repository.
 </p><div class="note-links"><a href="evidence.html">Mathematical notes ↗</a><a href="https://github.com/maomuxz/PCAG-Transformer/blob/main/REPRODUCIBILITY.md">Public source document ↗</a></div></div>
     <div class="note-layout"><aside class="note-aside"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#exploration">Exploration</a></li><li><a href="#confirmation">Confirmation</a></li><li><a href="#paired-interval">Paired interval</a></li><li><a href="#transformer-protocol">Transformer protocol</a></li><li><a href="#optimizer-updates">Optimizer updates</a></li><li><a href="#negative-results">Negative results</a></li><li><a href="#public-checks">Public checks</a></li><li><a href="#cover">Cover</a></li><li><a href="#archive">Archive</a></li></ul></nav></aside><article class="note-article"><section id="exploration" class="note-section"><h2>Exploration</h2><p>The intervention rescales a ReLU hidden layer&#x27;s weights and bias by a positive factor and divides the next layer&#x27;s weights by that factor. The experiment retains the momentum buffers. It compares the subsequent training trajectories at a fixed update count.</p>

@@ -21,6 +21,7 @@
     const duration = 4600;
     let iteration = motion.matches ? lastIteration : 0;
     let playing = !motion.matches;
+    let explicitReducedPlayback = false;
     let visible = false;
     let frame = 0;
     let timestamp = null;
@@ -95,6 +96,10 @@
     function advance(now) {
       frame = 0;
       if (!playing || !visible || document.hidden) return;
+      if (motion.matches && !explicitReducedPlayback) {
+        finishForReducedMotion();
+        return;
+      }
       if (timestamp !== null) {
         const elapsed = Math.min(now - timestamp, 100);
         iteration = Math.min(lastIteration, iteration + elapsed * lastIteration / duration);
@@ -103,6 +108,7 @@
       draw();
       if (iteration >= lastIteration) {
         playing = false;
+        explicitReducedPlayback = false;
         timestamp = null;
       }
       updateControls();
@@ -117,6 +123,15 @@
       if (!frame) frame = window.requestAnimationFrame(advance);
     }
 
+    function finishForReducedMotion() {
+      playing = false;
+      explicitReducedPlayback = false;
+      iteration = lastIteration;
+      stopFrame();
+      draw();
+      updateControls();
+    }
+
     function resize() {
       const bounds = plot.getBoundingClientRect();
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -128,8 +143,10 @@
     playButton.addEventListener('click', () => {
       if (playing) {
         playing = false;
+        explicitReducedPlayback = false;
       } else {
         if (iteration >= lastIteration) iteration = 0;
+        explicitReducedPlayback = motion.matches;
         playing = true;
       }
       draw();
@@ -139,6 +156,7 @@
 
     slider.addEventListener('input', () => {
       playing = false;
+      explicitReducedPlayback = false;
       iteration = Number(slider.value);
       draw();
       updateControls();
@@ -170,13 +188,7 @@
 
     document.addEventListener('visibilitychange', reconcilePlayback);
     motion.addEventListener('change', () => {
-      if (motion.matches) {
-        playing = false;
-        iteration = lastIteration;
-        draw();
-        updateControls();
-        reconcilePlayback();
-      }
+      if (motion.matches) finishForReducedMotion();
     });
   }
 
@@ -219,4 +231,184 @@
       if (section) activeSection.observe(section);
     });
   }
+
+  // Scroll and pointer motion live only on decorative layers. The foreground
+  // research text, plots and controls retain their ordinary document geometry.
+  const depthZones = Array.from(document.querySelectorAll('[data-parallax-zone]'), zone => ({
+    zone,
+    layers: Array.from(zone.querySelectorAll('[data-parallax]'), layer => ({
+      element: layer,
+      distance: Number(layer.dataset.parallax),
+    })),
+  }));
+  const progress = document.querySelector('.reading-progress');
+  const driftingCurves = document.querySelector('.hero-depth-curves img');
+  const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  let surface = null;
+  let cursorX = 0;
+  let cursorY = 0;
+  let effectFrame = 0;
+  let previousFrameTime = null;
+  let scrollDirty = true;
+
+  function scheduleEffects() {
+    if (!motion.matches && !document.hidden && !effectFrame) {
+      effectFrame = window.requestAnimationFrame(renderEffects);
+    }
+  }
+
+  function clearSurface() {
+    if (surface) {
+      surface.element.classList.remove('pointer-active');
+      if (driftingCurves && surface.element.closest('.hero')) driftingCurves.style.transform = '';
+    }
+    surface = null;
+    previousFrameTime = null;
+  }
+
+  function renderEffects(now) {
+    effectFrame = 0;
+    if (document.hidden) return;
+    if (motion.matches) {
+      applyMotionPreference();
+      return;
+    }
+    const viewportHeight = window.innerHeight;
+    const depthScale = window.innerWidth <= 720 ? 0.45 : 1;
+    const scrolling = scrollDirty;
+    let readingProgress = 0;
+    let depths = [];
+    if (scrolling) {
+      scrollDirty = false;
+      const scrollable = document.documentElement.scrollHeight - viewportHeight;
+      readingProgress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      depths = depthZones.map(({ zone, layers }) => {
+        const bounds = zone.getBoundingClientRect();
+        const visible = bounds.bottom > 0 && bounds.top < viewportHeight;
+        const centerOffset = viewportHeight / 2 - bounds.top - Math.min(bounds.height, viewportHeight) / 2;
+        const fraction = Math.min(1, Math.max(-1, centerOffset / viewportHeight));
+        return { zone, layers, visible, fraction };
+      });
+    }
+
+    let target = null;
+    let drift = null;
+    if (surface) {
+      const bounds = surface.element.getBoundingClientRect();
+      if (cursorX < bounds.left || cursorX > bounds.right || cursorY < bounds.top || cursorY > bounds.bottom) {
+        clearSurface();
+      } else {
+        target = {
+          x: cursorX - bounds.left - surface.light.offsetWidth / 2,
+          y: cursorY - bounds.top - surface.light.offsetHeight / 2,
+        };
+        const hero = surface.element.closest('.hero');
+        if (hero && driftingCurves) {
+          const heroBounds = hero === surface.element ? bounds : hero.getBoundingClientRect();
+          drift = {
+            x: (0.5 - (cursorX - heroBounds.left) / heroBounds.width) * 44,
+            y: (0.5 - (cursorY - heroBounds.top) / heroBounds.height) * 24,
+          };
+        }
+      }
+    }
+
+    // Layout reads above are batched before transform writes. Only the layers
+    // intersecting the viewport receive scroll updates or compositor hints.
+    if (scrolling) {
+      if (progress) progress.style.transform = `scaleX(${readingProgress})`;
+      depths.forEach(({ zone, layers, visible, fraction }) => {
+        zone.classList.toggle('depth-visible', visible);
+        if (visible) {
+          layers.forEach(({ element, distance }) => {
+            element.style.transform = `translate3d(0, ${(fraction * distance * depthScale).toFixed(2)}px, 0)`;
+          });
+        }
+      });
+    }
+
+    if (surface && target) {
+      const elapsed = previousFrameTime === null ? 16.67 : Math.min(now - previousFrameTime, 50);
+      const ease = 1 - Math.exp(-elapsed / 72);
+      previousFrameTime = now;
+      surface.x = surface.x === null ? target.x : surface.x + (target.x - surface.x) * ease;
+      surface.y = surface.y === null ? target.y : surface.y + (target.y - surface.y) * ease;
+      const moving = Math.abs(target.x - surface.x) > 0.35 || Math.abs(target.y - surface.y) > 0.35;
+      if (!moving) {
+        surface.x = target.x;
+        surface.y = target.y;
+        previousFrameTime = null;
+      }
+      surface.light.style.transform = `translate3d(${surface.x.toFixed(2)}px, ${surface.y.toFixed(2)}px, 0)`;
+      if (drift) driftingCurves.style.transform = `translate3d(${drift.x.toFixed(2)}px, ${drift.y.toFixed(2)}px, 0)`;
+      surface.element.classList.add('pointer-active');
+      if (moving) scheduleEffects();
+    }
+  }
+
+  function onScroll() {
+    scrollDirty = true;
+    if (motion.matches) {
+      if (document.documentElement.classList.contains('parallax-ready')) applyMotionPreference();
+      return;
+    }
+    document.documentElement.classList.add('parallax-ready');
+    scheduleEffects();
+  }
+
+  function onPointerMove(event) {
+    if (motion.matches) {
+      if (document.documentElement.classList.contains('parallax-ready')) applyMotionPreference();
+      return;
+    }
+    if (!finePointer.matches || event.pointerType !== 'mouse') return;
+    if (!document.documentElement.classList.contains('parallax-ready')) onScroll();
+    const element = event.target instanceof Element ? event.target.closest('[data-pointer-surface]') : null;
+    if (!element) {
+      clearSurface();
+      return;
+    }
+    if (surface?.element !== element) {
+      clearSurface();
+      // Select the owner's glow, not a nested card's glow.
+      const light = element.querySelector(':scope > .pointer-glow, :scope > .motion-decor > .pointer-glow');
+      if (!light) return;
+      surface = { element, light, x: null, y: null };
+    }
+    cursorX = event.clientX;
+    cursorY = event.clientY;
+    scheduleEffects();
+  }
+
+  function clearEffects() {
+    if (effectFrame) window.cancelAnimationFrame(effectFrame);
+    effectFrame = 0;
+    clearSurface();
+  }
+
+  function applyMotionPreference() {
+    document.documentElement.classList.toggle('parallax-ready', !motion.matches);
+    if (motion.matches) {
+      clearEffects();
+      depthZones.forEach(({ zone, layers }) => {
+        zone.classList.remove('depth-visible');
+        layers.forEach(({ element }) => { element.style.transform = ''; });
+      });
+    } else {
+      onScroll();
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  document.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('pointerleave', clearSurface);
+  window.addEventListener('blur', clearSurface);
+  finePointer.addEventListener('change', () => { if (!finePointer.matches) clearSurface(); });
+  motion.addEventListener('change', applyMotionPreference);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearEffects();
+    else onScroll();
+  });
+  applyMotionPreference();
 })();

@@ -7,6 +7,7 @@
   <link rel="canonical" href="https://pcag-lab.org/evidence.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="site.js"></script>
 </head>
 <body class="evidence"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="shell header-inner">
@@ -14,7 +15,7 @@
   <nav class="main-nav" aria-label="Main navigation"><a href="index.html#research">Research</a><a href="index.html#rescaling">Experiments</a><a href="index.html#cost">Cost</a><a href="index.html#reproduction">Reproduce</a><a href="index.html#contact">Contact</a></nav>
   <div class="header-actions"><a class="language" href="zh/index.html" lang="zh-CN" hreflang="zh-CN">中文</a><a class="github" href="https://github.com/maomuxz/PCAG-Transformer">GitHub <span aria-hidden="true">↗</span></a></div>
 </div></header>
-<main id="main" class="paper notes-page" tabindex="-1"><div class="shell">
+<div class="reading-progress" aria-hidden="true"></div><main id="main" class="paper notes-page" tabindex="-1"><div class="shell">
     <div class="notes-intro"><p><a href="index.html">PCAG</a> / Mathematical notes</p><h1>Mathematical notes</h1><p>The six questions concern a single decision. Given the current network and an observation of its optimizer, which update should we pay for? The identities and examples below show what can and cannot be inferred before measuring a training run. The research conjectures are stated separately on the <a href="index.html#research">project page</a>.
 </p><div class="note-links"><a href="reproducibility.html">Experiments and reproducibility ↗</a><a href="https://github.com/maomuxz/PCAG-Transformer/blob/main/EVIDENCE.md">Public source document ↗</a></div></div>
     <div class="note-layout"><aside class="note-aside"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#conjugacy">Conjugacy</a></li><li><a href="#state-and-observation">State and observation</a></li><li><a href="#time-dependent-operators">Time-dependent operators</a></li><li><a href="#hilbert-geometry">Hilbert geometry</a></li><li><a href="#spectral-dynamics">Spectral dynamics</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#identification">Identification</a></li><li><a href="#backward-responses">Backward responses</a></li><li><a href="#exact-coding">Exact coding</a></li><li><a href="#research-tracks">Research tracks</a></li></ul></nav></aside><article class="note-article"><section id="conjugacy" class="note-section"><h2>Conjugacy</h2><p><strong>Conditional calculation.</strong> Write the reference parameter as <span class="math">θ=B u</span> with fixed invertible <span class="math">B</span>. The chain rule gives <span class="math">g<sub>u</sub>=B<sup>⊤</sup> g<sub>θ</sub></span>. For a momentum buffer that accumulates gradients with scalar coefficients, initialize <span class="math">m<sub>u</sub>=B<sup>⊤</sup> m<sub>θ</sub></span> and use the same data, step sizes and history coefficients. The buffer relation persists by induction. If the reference update is <span class="math">-η P<sub>θ</sub> m<sub>θ</sub></span>, use</p>
