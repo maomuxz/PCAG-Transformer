@@ -6,14 +6,10 @@
   const figure = document.querySelector('.hero-figure');
   const plot = figure?.querySelector('.figure-plot');
   const canvas = plot?.querySelector('canvas');
-  const controls = figure?.querySelector('.trajectory-controls');
-  const playButton = controls?.querySelector('.trajectory-play');
-  const slider = controls?.querySelector('input');
-  const value = controls?.querySelector('output');
   const context = canvas?.getContext('2d');
   let setTrajectoryPointer = null;
 
-  if (context && controls && playButton && slider && value) {
+  if (context && plot) {
     const lastIteration = 35;
     const modeCount = 45;
     const sampleCount = 126;
@@ -22,11 +18,9 @@
     const duration = 4600;
     let iteration = motion.matches ? lastIteration : 0;
     let playing = !motion.matches;
-    let explicitReducedPlayback = false;
     let visible = false;
     let frame = 0;
     let timestamp = null;
-    let shownIteration = -1;
     let pointerSample = null;
 
     function coordinate(mode, k) {
@@ -105,18 +99,6 @@
       if (!playing || !visible) draw();
     };
 
-    function updateControls() {
-      const integerIteration = Math.round(iteration);
-      if (shownIteration !== integerIteration) {
-        shownIteration = integerIteration;
-        slider.value = String(integerIteration);
-        value.firstChild.nodeValue = String(integerIteration);
-      }
-      const label = playing ? playButton.dataset.pause :
-        (iteration >= lastIteration ? playButton.dataset.replay : playButton.dataset.play);
-      if (playButton.textContent !== label) playButton.textContent = label;
-    }
-
     function stopFrame() {
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
@@ -126,22 +108,20 @@
     function advance(now) {
       frame = 0;
       if (!playing || !visible || document.hidden) return;
-      if (motion.matches && !explicitReducedPlayback) {
+      if (motion.matches) {
         finishForReducedMotion();
         return;
       }
       if (timestamp !== null) {
-        const elapsed = Math.min(now - timestamp, 100);
+        const elapsed = now - timestamp;
         iteration = Math.min(lastIteration, iteration + elapsed * lastIteration / duration);
       }
       timestamp = now;
       draw();
       if (iteration >= lastIteration) {
         playing = false;
-        explicitReducedPlayback = false;
         timestamp = null;
       }
-      updateControls();
       reconcilePlayback();
     }
 
@@ -155,12 +135,10 @@
 
     function finishForReducedMotion() {
       playing = false;
-      explicitReducedPlayback = false;
       iteration = lastIteration;
       pointerSample = null;
       stopFrame();
       draw();
-      updateControls();
     }
 
     function resize() {
@@ -171,33 +149,8 @@
       draw();
     }
 
-    playButton.addEventListener('click', () => {
-      if (playing) {
-        playing = false;
-        explicitReducedPlayback = false;
-      } else {
-        if (iteration >= lastIteration) iteration = 0;
-        explicitReducedPlayback = motion.matches;
-        playing = true;
-      }
-      draw();
-      updateControls();
-      reconcilePlayback();
-    });
-
-    slider.addEventListener('input', () => {
-      playing = false;
-      explicitReducedPlayback = false;
-      iteration = Number(slider.value);
-      draw();
-      updateControls();
-      reconcilePlayback();
-    });
-
     canvas.hidden = false;
-    controls.hidden = false;
     resize();
-    updateControls();
 
     if ('ResizeObserver' in window) {
       const resizeObserver = new ResizeObserver(resize);
@@ -270,7 +223,33 @@
       window.addEventListener('hashchange', highlight);
     }
     trackNavigation('.main-nav a', '-16% 0px -66% 0px');
-    trackNavigation('.direction-nav a', '-20% 0px -54% 0px');
+    trackNavigation('.direction-nav a', '-28% 0px -68% 0px');
+    trackNavigation('.note-aside a', '-20% 0px -64% 0px');
+
+    // The fixed desktop header changes its palette at the boundary between
+    // the dark visual opening and the editorial reading surface.
+    const header = document.querySelector('.site-header');
+    const paperSections = Array.from(document.querySelectorAll('.paper'));
+    let headerObserver = null;
+    function observeReadingSurface() {
+      headerObserver?.disconnect();
+      if (!header) return;
+      document.documentElement.classList.toggle('paper-context', Boolean(document.querySelector('main.paper')));
+      if (window.innerWidth <= 1000) return;
+      const visible = new Set();
+      const top = Math.round(header.getBoundingClientRect().height);
+      const bottom = Math.max(0, window.innerHeight - top - 3);
+      headerObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        });
+        document.documentElement.classList.toggle('paper-context', visible.size > 0);
+      }, { rootMargin: `-${top}px 0px -${bottom}px 0px` });
+      paperSections.forEach(section => headerObserver.observe(section));
+    }
+    observeReadingSurface();
+    window.addEventListener('resize', observeReadingSurface, { passive: true });
   }
 
   // Scroll and pointer motion live only on decorative layers. The foreground
