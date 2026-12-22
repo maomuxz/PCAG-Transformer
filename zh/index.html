@@ -9,6 +9,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://pcag-lab.org/zh/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
+  <script defer src="../site.js"></script>
 </head>
 <body class="home"><a class="skip-link" href="#main">跳至正文</a>
 <header class="site-header"><div class="shell header-inner">
@@ -21,7 +22,17 @@
   <div class="hero-copy"><p class="eyebrow">优化动力学研究</p><h1>神经网络优化动力学的几何与信息论</h1>
     <p class="expansion">PCAG · 预测控制与自适应几何</p>
   </div>
-  <figure class="hero-figure"><img src="../assets/momentum-trajectory.svg" width="600" height="336" alt="二次目标上的 45 条阻尼动量模态 · 解析示意"><figcaption><span>二次目标上的 45 条阻尼动量模态 · 解析示意</span><a href="../reproducibility.html#cover">公式 ↗</a></figcaption></figure>
+  <figure class="hero-figure">
+    <div class="figure-heading"><span>二次目标动量动力学</span><span class="figure-count">45 条模态</span></div>
+    <div class="figure-plot"><img src="../assets/momentum-trajectory.svg" width="600" height="336" alt="二次目标上的 45 条阻尼动量模态 · 解析示意"><canvas aria-hidden="true" hidden></canvas></div>
+    <div class="trajectory-controls" hidden>
+      <button class="trajectory-play" type="button" data-play="播放" data-pause="暂停" data-replay="重播">重播</button>
+      <label for="trajectory-step" class="trajectory-label">迭代步</label>
+      <input id="trajectory-step" type="range" min="0" max="35" step="1" value="35" aria-label="迭代步 k">
+      <output class="trajectory-value" for="trajectory-step" aria-live="off">35<span aria-hidden="true"> / 35</span></output>
+    </div>
+    <figcaption><div><span class="figure-equation">x<sub>k</sub>(θ) = r<sup>k</sup> cos(kθ)</span><span class="figure-note">解析示意</span></div><a href="../reproducibility.html#cover">推导 ↗</a></figcaption>
+  </figure>
   <div class="hero-details">
     <p class="hero-lead">我们把优化器看成有记忆的动力系统。一次更新改变<strong>参数空间</strong>中的位置，却可能留在同一个<strong>表示等价类</strong>里，因而暂时不改变<strong>函数空间</strong>中的预测。对称性、几何、记忆和可观测性如何共同决定未来的学习轨迹？在给定的信息和计算预算下，如何选出更好的轨迹？</p>
     <div class="hero-actions"><a class="button" href="#research">探索六个研究方向 <span aria-hidden="true">↘</span></a><a class="text-action" href="../evidence.html">数学说明（英文） <span aria-hidden="true">↗</span></a></div>

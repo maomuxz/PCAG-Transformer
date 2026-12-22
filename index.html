@@ -9,6 +9,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://pcag-lab.org/zh/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="site.js"></script>
 </head>
 <body class="home"><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="shell header-inner">
@@ -21,7 +22,17 @@
   <div class="hero-copy"><p class="eyebrow">Neural optimization dynamics</p><h1>Geometry and information in neural optimization</h1>
     <p class="expansion">PCAG · Predictive Control and Adaptive Geometry</p>
   </div>
-  <figure class="hero-figure"><img src="assets/momentum-trajectory.svg" width="600" height="336" alt="45 damped momentum modes on a quadratic objective · Analytic illustration"><figcaption><span>45 damped momentum modes on a quadratic objective · Analytic illustration</span><a href="reproducibility.html#cover">Equation ↗</a></figcaption></figure>
+  <figure class="hero-figure">
+    <div class="figure-heading"><span>Quadratic momentum dynamics</span><span class="figure-count">45 modes</span></div>
+    <div class="figure-plot"><img src="assets/momentum-trajectory.svg" width="600" height="336" alt="45 damped momentum modes on a quadratic objective · Analytic illustration"><canvas aria-hidden="true" hidden></canvas></div>
+    <div class="trajectory-controls" hidden>
+      <button class="trajectory-play" type="button" data-play="Play" data-pause="Pause" data-replay="Replay">Replay</button>
+      <label for="trajectory-step" class="trajectory-label">Iteration</label>
+      <input id="trajectory-step" type="range" min="0" max="35" step="1" value="35" aria-label="Iteration k">
+      <output class="trajectory-value" for="trajectory-step" aria-live="off">35<span aria-hidden="true"> / 35</span></output>
+    </div>
+    <figcaption><div><span class="figure-equation">x<sub>k</sub>(θ) = r<sup>k</sup> cos(kθ)</span><span class="figure-note">Analytic illustration</span></div><a href="reproducibility.html#cover">Derivation ↗</a></figcaption>
+  </figure>
   <div class="hero-details">
     <p class="hero-lead">A single update moves through <strong>parameter space</strong>. Different weights may belong to the same <strong>equivalence class of representations</strong>, and learning ultimately changes behavior in <strong>function space</strong>. Optimizers also carry memory. With information and compute budgets fixed, how can we use symmetry, geometry and observability to select better learning trajectories?</p>
     <div class="hero-actions"><a class="button" href="#research">Explore the research <span aria-hidden="true">↘</span></a><a class="text-action" href="evidence.html">Mathematical notes <span aria-hidden="true">↗</span></a></div>
