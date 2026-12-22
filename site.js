@@ -11,6 +11,7 @@
   const slider = controls?.querySelector('input');
   const value = controls?.querySelector('output');
   const context = canvas?.getContext('2d');
+  let setTrajectoryPointer = null;
 
   if (context && controls && playButton && slider && value) {
     const lastIteration = 35;
@@ -26,6 +27,7 @@
     let frame = 0;
     let timestamp = null;
     let shownIteration = -1;
+    let pointerSample = null;
 
     function coordinate(mode, k) {
       const u = mode / (modeCount - 1);
@@ -45,35 +47,63 @@
       context.clearRect(0, 0, canvas.width, canvas.height);
       const complete = iteration >= lastIteration;
       plot.classList.toggle('trajectory-running', !complete);
-      if (complete) return;
+      if (complete && !pointerSample) return;
 
       context.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
       const endSample = Math.floor(iteration / lastIteration * (sampleCount - 1));
-      context.strokeStyle = 'rgba(164, 200, 250, .9)';
-      context.lineWidth = 1.15;
-      context.lineJoin = 'round';
-      context.beginPath();
-      samples.forEach((points, mode) => {
-        context.moveTo(points[0][0], points[0][1]);
-        for (let index = 1; index <= endSample; index += 1) {
-          context.lineTo(points[index][0], points[index][1]);
-        }
-        const [x, y] = coordinate(mode, iteration);
-        context.lineTo(x, y);
-      });
-      context.stroke();
+      if (!complete) {
+        context.strokeStyle = 'rgba(164, 200, 250, .9)';
+        context.lineWidth = 0.8;
+        context.lineJoin = 'round';
+        context.beginPath();
+        samples.forEach((points, mode) => {
+          context.moveTo(points[0][0], points[0][1]);
+          for (let index = 1; index <= endSample; index += 1) {
+            context.lineTo(points[index][0], points[index][1]);
+          }
+          const [x, y] = coordinate(mode, iteration);
+          context.lineTo(x, y);
+        });
+        context.stroke();
 
-      // A sample of the current analytic coordinates makes the direction of
-      // motion legible without obscuring all 45 lines in the dense bundle.
-      context.beginPath();
-      for (let mode = 0; mode < modeCount; mode += 3) {
-        const [x, y] = coordinate(mode, iteration);
-        context.moveTo(x + 1.65, y);
-        context.arc(x, y, 1.65, 0, Math.PI * 2);
+        // A sample of the current analytic coordinates makes the direction
+        // of motion legible without obscuring all 45 lines in the bundle.
+        context.beginPath();
+        for (let mode = 0; mode < modeCount; mode += 3) {
+          const [x, y] = coordinate(mode, iteration);
+          context.moveTo(x + 1.65, y);
+          context.arc(x, y, 1.65, 0, Math.PI * 2);
+        }
+        context.fillStyle = '#edf4ff';
+        context.fill();
       }
-      context.fillStyle = '#edf4ff';
-      context.fill();
+
+      // The mouse illuminates a sparse set of points on the existing analytic
+      // curves. The geometry itself is never distorted or replaced.
+      if (pointerSample && !motion.matches) {
+        const radius = 52;
+        for (let mode = 0; mode < modeCount; mode += 3) {
+          for (let index = 0; index <= endSample; index += 4) {
+            const [x, y] = samples[mode][index];
+            const distance = Math.hypot(x - pointerSample.x, y - pointerSample.y);
+            if (distance < radius) {
+              const weight = 1 - distance / radius;
+              context.fillStyle = `rgba(225, 240, 255, ${0.82 * weight})`;
+              context.beginPath();
+              context.arc(x, y, 1.35 + weight * 0.85, 0, Math.PI * 2);
+              context.fill();
+            }
+          }
+        }
+      }
     }
+
+    setTrajectoryPointer = position => {
+      const next = position && { x: position.x * viewWidth, y: position.y * viewHeight };
+      if ((!next && !pointerSample) || (next && pointerSample && Math.hypot(next.x - pointerSample.x, next.y - pointerSample.y) < 0.25)) return;
+      pointerSample = next;
+      if (!playing || !visible) draw();
+    };
 
     function updateControls() {
       const integerIteration = Math.round(iteration);
@@ -127,6 +157,7 @@
       playing = false;
       explicitReducedPlayback = false;
       iteration = lastIteration;
+      pointerSample = null;
       stopFrame();
       draw();
       updateControls();
@@ -180,7 +211,7 @@
         visible = entry.isIntersecting;
         reconcilePlayback();
       }, { threshold: 0.12 });
-      observer.observe(figure);
+      observer.observe(plot);
     } else {
       visible = true;
       reconcilePlayback();
@@ -210,26 +241,36 @@
   // The active item follows the section in the reading area, including after
   // scrolling directly instead of following a navigation link.
   if ('IntersectionObserver' in window) {
-    const links = Array.from(document.querySelectorAll('.main-nav a'));
-    const inReadingArea = new Set();
-    const activeSection = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) inReadingArea.add(entry.target.id);
-        else inReadingArea.delete(entry.target.id);
-      });
-      const current = inReadingArea.values().next().value;
+    function trackNavigation(selector, rootMargin) {
+      const links = Array.from(document.querySelectorAll(selector));
+      if (!links.length) return;
+      const inReadingArea = new Set();
+      function highlight() {
+        const hash = window.location.hash.slice(1);
+        const current = inReadingArea.has(hash) ? hash : inReadingArea.values().next().value;
+        links.forEach(link => {
+          if (current && new URL(link.href).hash === `#${current}`) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+      const activeSection = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) inReadingArea.add(entry.target.id);
+          else inReadingArea.delete(entry.target.id);
+        });
+        highlight();
+      }, { rootMargin });
       links.forEach(link => {
-        if (current && new URL(link.href).hash === `#${current}`) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
+        const section = document.getElementById(new URL(link.href).hash.slice(1));
+        if (section) activeSection.observe(section);
       });
-    }, { rootMargin: '-16% 0px -66% 0px' });
-    links.forEach(link => {
-      const section = document.getElementById(new URL(link.href).hash.slice(1));
-      if (section) activeSection.observe(section);
-    });
+      window.addEventListener('hashchange', highlight);
+    }
+    trackNavigation('.main-nav a', '-16% 0px -66% 0px');
+    trackNavigation('.direction-nav a', '-20% 0px -54% 0px');
   }
 
   // Scroll and pointer motion live only on decorative layers. The foreground
@@ -242,7 +283,7 @@
     })),
   }));
   const progress = document.querySelector('.reading-progress');
-  const driftingCurves = document.querySelector('.hero-depth-curves img');
+  const driftingCurves = document.querySelector('.trajectory-plane');
   const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
   let surface = null;
   let cursorX = 0;
@@ -260,7 +301,10 @@
   function clearSurface() {
     if (surface) {
       surface.element.classList.remove('pointer-active');
-      if (driftingCurves && surface.element.closest('.hero')) driftingCurves.style.transform = '';
+      if (driftingCurves && surface.element.closest('.hero')) {
+        driftingCurves.style.transform = '';
+        setTrajectoryPointer?.(null);
+      }
     }
     surface = null;
     previousFrameTime = null;
@@ -293,6 +337,7 @@
 
     let target = null;
     let drift = null;
+    let analyticPointer = null;
     if (surface) {
       const bounds = surface.element.getBoundingClientRect();
       if (cursorX < bounds.left || cursorX > bounds.right || cursorY < bounds.top || cursorY > bounds.bottom) {
@@ -309,6 +354,10 @@
             x: (0.5 - (cursorX - heroBounds.left) / heroBounds.width) * 44,
             y: (0.5 - (cursorY - heroBounds.top) / heroBounds.height) * 24,
           };
+          const planeBounds = driftingCurves.getBoundingClientRect();
+          const x = (cursorX - planeBounds.left) / planeBounds.width;
+          const y = (cursorY - planeBounds.top) / planeBounds.height;
+          if (x >= 0 && x <= 1 && y >= 0 && y <= 1) analyticPointer = { x, y };
         }
       }
     }
@@ -340,7 +389,10 @@
         previousFrameTime = null;
       }
       surface.light.style.transform = `translate3d(${surface.x.toFixed(2)}px, ${surface.y.toFixed(2)}px, 0)`;
-      if (drift) driftingCurves.style.transform = `translate3d(${drift.x.toFixed(2)}px, ${drift.y.toFixed(2)}px, 0)`;
+      if (drift) {
+        driftingCurves.style.transform = `translate3d(${drift.x.toFixed(2)}px, ${drift.y.toFixed(2)}px, 0)`;
+        setTrajectoryPointer?.(analyticPointer);
+      }
       surface.element.classList.add('pointer-active');
       if (moving) scheduleEffects();
     }

@@ -21,24 +21,21 @@
 <section class="hero" data-parallax-zone data-pointer-surface>
   <div class="motion-decor" aria-hidden="true">
     <div class="hero-depth-grid" data-parallax="36"></div>
-    <div class="hero-depth-curves" data-parallax="84"><img src="assets/momentum-trajectory.svg" width="600" height="336" alt=""></div>
     <div class="pointer-glow hero-glow"></div>
   </div>
   <div class="shell hero-inner">
   <div class="hero-copy"><p class="eyebrow">Neural optimization dynamics</p><h1>Geometry and information in neural optimization</h1>
     <p class="expansion">PCAG · Predictive Control and Adaptive Geometry</p>
   </div>
-  <figure class="hero-figure" data-pointer-surface>
-    <div class="pointer-glow" aria-hidden="true"></div>
-    <div class="figure-heading"><span>Quadratic momentum dynamics</span><span class="figure-count">45 modes</span></div>
-    <div class="figure-plot"><img src="assets/momentum-trajectory.svg" width="600" height="336" alt="45 damped momentum modes on a quadratic objective · Analytic illustration"><canvas aria-hidden="true" hidden></canvas></div>
+  <figure class="hero-figure">
+    <div class="figure-plot" data-parallax="84"><div class="trajectory-plane"><img src="assets/momentum-trajectory.svg" width="600" height="336" alt="45 damped momentum modes on a quadratic objective · Analytic illustration"><canvas aria-hidden="true" hidden></canvas></div></div>
     <div class="trajectory-controls" hidden>
       <button class="trajectory-play" type="button" data-play="Play" data-pause="Pause" data-replay="Replay">Replay</button>
       <label for="trajectory-step" class="trajectory-label">Iteration</label>
       <input id="trajectory-step" type="range" min="0" max="35" step="1" value="35" aria-label="Iteration k">
       <output class="trajectory-value" for="trajectory-step" aria-live="off">35<span aria-hidden="true"> / 35</span></output>
     </div>
-    <figcaption><div><span class="figure-equation">x<sub>k</sub>(θ) = r<sup>k</sup> cos(kθ)</span><span class="figure-note">Analytic illustration</span></div><a href="reproducibility.html#cover">Derivation ↗</a></figcaption>
+    <figcaption><div><span class="figure-equation">x<sub>k</sub>(θ) = r<sup>k</sup> cos(kθ)</span><span class="figure-note">45 modes · Analytic illustration</span></div><a href="reproducibility.html#cover">Derivation ↗</a></figcaption>
   </figure>
   <div class="hero-details">
     <p class="hero-lead">A single update moves through <strong>parameter space</strong>. Different weights may belong to the same <strong>equivalence class of representations</strong>, and learning ultimately changes behavior in <strong>function space</strong>. Optimizers also carry memory. With information and compute budgets fixed, how can we use symmetry, geometry and observability to select better learning trajectories?</p>
@@ -48,7 +45,7 @@
 <section class="statement"><div class="shell statement-grid"><h2>Research statement</h2><p lang="en">Our PCAG research project aims to develop a unified geometric and information-theoretic framework for neural optimization dynamics. We model optimizers as stateful dynamical systems evolving across parameter spaces, equivalence classes of network representations, and function spaces under finite information and computational constraints. The central challenge is to characterize how symmetry, geometry, internal memory, and observability jointly determine learning trajectories, and to derive principled mechanisms for selecting more effective trajectories. Our approach integrates quotient geometry and equivariant state transport, time-dependent operators in function space, information-theoretic lower bounds on optimizer memory, Hilbert-space representations of probability, spectral analysis of complex-valued dynamics, and geometry-aware feedback control. A completed 240-run controlled experiment on function-preserving parameter rescaling provides an empirical starting point. We seek to extend this evidence into rigorous theorems, falsifiable conjectures, counterexamples, and reproducible algorithms evaluated against established optimizers under matched computational budgets.</p></div></section>
 <section class="research-section section" id="research" data-parallax-zone><div class="motion-decor" aria-hidden="true"><div class="section-depth-grid" data-parallax="46"></div></div><div class="shell">
   <div class="section-heading"><h2>Research framework</h2><p></p></div>
-  <p>Our <a href="#rescaling">240-run rescaling study</a> motivates six questions about selecting more effective trajectories at matched computational budgets.</p><div class="research-rows"><article class="research-row" id="direction-01" data-pointer-surface>
+  <p>Our <a href="#rescaling">240-run rescaling study</a> motivates six questions about selecting more effective trajectories at matched computational budgets.</p><nav class="direction-nav" aria-label="Research directions"><a href="#direction-01" aria-label="Equivalent parameter manifolds and conjugate optimization trajectories"><span>01</span>Equivalence</a><a href="#direction-02" aria-label="Information lower bounds on optimizer state"><span>02</span>State information</a><a href="#direction-03" aria-label="Time-dependent operators from parameter space to function space"><span>03</span>Time operators</a><a href="#direction-04" aria-label="Probability amplitudes, Hilbert geometry and optimization dynamics"><span>04</span>Hilbert geometry</a><a href="#direction-05" aria-label="Complex momentum and spectral dynamics"><span>05</span>Spectral dynamics</a><a href="#direction-06" aria-label="Scale–phase geometry and feedback control on equivalence classes"><span>06</span>Feedback control</a></nav><div class="research-rows"><article class="research-row" id="direction-01" data-pointer-surface>
       <div class="pointer-glow" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">01</span><h3>Equivalent parameter manifolds and conjugate optimization trajectories</h3><p class="discipline"><strong>Differential geometry · Group actions</strong></p></div>
       <div class="direction-known"><p class="research-question">Let a group G act on parameter space Θ while preserving the network function. How must optimizer state transform for the dynamics to descend to the quotient Θ/G?</p><p><strong>Conditional result.</strong> Under an <a href="evidence.html#conjugacy">invertible linear change of coordinates</a>, transporting both the momentum covector and the preconditioner can reproduce the reference trajectory. Function-preserving conjugacy of the full update implies identical predictions at every step. <a href="evidence.html#conjugacy">Transporting only momentum</a> can fail.</p></div>
