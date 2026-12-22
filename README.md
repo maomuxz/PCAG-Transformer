@@ -133,7 +133,7 @@ The [public checks](REPRODUCIBILITY.md#public-checks) verify the reported arithm
 2. **Memory.** Do both gains survive longer contexts, deeper networks and a strong baseline at matched validation quality?
 3. **Feedback.** Does observing the current state improve on a preplanned schedule after observation costs? [Paired trials](EVIDENCE.md#feedback) have yet to show a stable advantage.
 
-We welcome counterexamples, independent replications and matched-budget comparisons. [research@pcag-lab.org](mailto:research@pcag-lab.org) · [Open issues](https://github.com/maomuxz/PCAG/issues)
+We welcome counterexamples, independent replications and matched-budget comparisons. [research@pcag-lab.org](mailto:research@pcag-lab.org) · [Open issues](https://github.com/maomuxz/PCAG-Transformer/issues)
 
 ---
 

@@ -133,7 +133,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 2. **峰值显存**　序列更长、层数更多时，能否在同一强基线上同时降低分配峰值、保持速度和验证质量？
 3. **反馈价值**　扣除观测成本后，读当前状态是否优于提前排好的切换计划？[已有配对实验](EVIDENCE.md#feedback)尚未显示稳定优势。
 
-欢迎提供反例、独立复算或同预算对照。研究联系 [research@pcag-lab.org](mailto:research@pcag-lab.org) · [开放议题](https://github.com/maomuxz/PCAG/issues)
+欢迎提供反例、独立复算或同预算对照。研究联系 [research@pcag-lab.org](mailto:research@pcag-lab.org) · [开放议题](https://github.com/maomuxz/PCAG-Transformer/issues)
 
 ---
 
