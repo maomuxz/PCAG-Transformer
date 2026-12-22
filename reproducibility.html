@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence and reproducibility · PCAG</title><meta name="description" content="PCAG experiment protocols, paired measurements, and public arithmetic checks.">
+  <meta name="theme-color" content="#10171c">
+  <link rel="canonical" href="https://pcag-lab.org/reproducibility.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="reproducibility"><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+  <a class="brand" href="index.html" aria-label="PCAG home">PCAG<span aria-hidden="true">.</span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a href="index.html#research">Research</a><a href="index.html#rescaling">Experiments</a><a href="index.html#cost">Cost</a><a href="index.html#reproduction">Reproduce</a><a href="index.html#contact">Contact</a></nav>
+  <div class="header-actions"><a class="language" href="zh/index.html" lang="zh-CN" hreflang="zh-CN">中文</a><a class="github" href="https://github.com/maomuxz/PCAG-Transformer">GitHub <span aria-hidden="true">↗</span></a></div>
+</div></header>
+<main id="main" class="paper notes-page" tabindex="-1"><div class="shell">
+    <div class="notes-intro"><p><a href="index.html">PCAG</a> / Evidence and reproducibility</p><h1>Evidence and reproducibility</h1><p>This guide separates the comparisons visible in the figures from checks that require the underlying run records. The <a href="#public-checks">public checks</a> work directly in this repository.
+</p><div class="note-links"><a href="evidence.html">Mathematical notes ↗</a><a href="https://github.com/maomuxz/PCAG-Transformer/blob/main/REPRODUCIBILITY.md">Public source document ↗</a></div></div>
+    <div class="note-layout"><aside class="note-aside"><nav aria-label="On this page"><h2>On this page</h2><ul><li><a href="#exploration">Exploration</a></li><li><a href="#confirmation">Confirmation</a></li><li><a href="#paired-interval">Paired interval</a></li><li><a href="#transformer-protocol">Transformer protocol</a></li><li><a href="#optimizer-updates">Optimizer updates</a></li><li><a href="#negative-results">Negative results</a></li><li><a href="#public-checks">Public checks</a></li><li><a href="#cover">Cover</a></li><li><a href="#archive">Archive</a></li></ul></nav></aside><article class="note-article"><section id="exploration" class="note-section"><h2>Exploration</h2><p>The intervention rescales a ReLU hidden layer&#x27;s weights and bias by a positive factor and divides the next layer&#x27;s weights by that factor. The experiment retains the momentum buffers. It compares the subsequent training trajectories at a fixed update count.</p>
+<p>Panel A covers <strong>8 scales × 30 paired seeds = 240 runs</strong>. Each point is the mean validation cross-entropy at update 10,000. Bars are separate 95% Student intervals across seeds. The selected log scale per intervention was −0.075. Choosing the scale on these runs makes this an exploratory comparison.</p>
+<figure class="study-figure"><picture>
+    <source media="(max-width: 640px)" srcset="assets/rescaling-narrow.svg" width="540" height="844">
+    <img alt="A. Mean validation losses for eight log scales. B. All 30 paired differences at the selected scale are negative." src="assets/rescaling.svg" width="1080" height="422" loading="lazy" decoding="async">
+    </picture></figure></section><section id="confirmation" class="note-section"><h2>Confirmation</h2><p>Panel B shows the prespecified comparison from <strong>4 conditions × 30 new seeds = 120 runs</strong>. Each point is a paired difference, selected intervention minus the zero-scale control. Points are sorted by difference and all 30 lie below zero. The control and intervention means were 2.134703 and 2.110932.</p></section><section id="paired-interval" class="note-section"><h2>Paired interval</h2><p>The estimate was −0.023771 with a 95% interval of [−0.027694, −0.019848]. For the 30 paired differences, the half-width is the two-sided Student critical value at 29 degrees of freedom times the sample standard deviation of the differences divided by √30. The two studies reused the same validation text. The comparison tests new seeds at the same step, leaving elapsed time and transfer to new text open.</p></section><section id="transformer-protocol" class="note-section"><h2>Transformer protocol</h2><p>Every update covers 16,384 supervised positions on a character-level corpus. Compare methods within a fixed hardware configuration, model, grouping of positions and quality target. Changing from one to four microbatches can change how differentials accumulate. The relevant comparison at each grouping uses the same grouping on both sides.</p>
+<ul><li><strong>Original</strong> uses the reference computation graph.</li><li><strong>Packed</strong> writes the gradients through rotary position encoding into the packed projection gradient.</li><li><strong>Replay</strong> retains the GELU input and recomputes its pointwise output for the backward pass.</li></ul>
+<h3 id="timing-and-memory">Timing and memory</h3>
+<p>Timing covers training and validation after compilation, graph capture and warm-up. The ranges span two execution orders. Peak differences concern allocated tensor memory for each method measured separately. They do not estimate total device occupancy. Each row uses its own paired reference.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Microbatches</th><th scope="col">Reference</th><th scope="col">Tested path</th><th scope="col">Peak reduction</th><th scope="col">Change in time to target</th></tr></thead><tbody><tr><td>1</td><td>Original</td><td>Packed</td><td>48 MiB</td><td>15.27–15.33% less</td></tr><tr><td>1</td><td>Original</td><td>Packed + replay</td><td>96 MiB</td><td>10.41–10.99% less</td></tr><tr><td>1</td><td>Packed</td><td>Packed + replay</td><td>48 MiB</td><td>6.68–6.82% more</td></tr><tr><td>4</td><td>Packed</td><td>Packed + replay</td><td>13.32 MiB</td><td>2.47–2.79% less</td></tr></tbody></table></div>
+<p>The last two comparisons isolate the effect of adding replay to the same implementation. It saved memory at both groupings, and the direction of the time effect reversed. No general speed guarantee follows.</p>
+<h3 id="quality-checks">Quality checks</h3>
+<p>All three held-out seeds confirmed the validation target at update 48. Within the tested configurations the validation curves matched, as did sampled fingerprints of parameters, gradients and both optimizer moments. Sampling cannot certify every intermediate floating-point operation.</p></section><section id="optimizer-updates" class="note-section"><h2>Optimizer updates</h2><p>On the MLP benchmark at batch size 512, sharing AdamW&#x27;s clock and bias corrections saved 10.02–11.61% of warm time to target against the PyTorch 2.11 fused implementation. In the character-model comparison from that study, about 60% less optimizer time did not consistently deliver 5% less total time.</p></section><section id="negative-results" class="note-section"><h2>Negative results</h2><p>Removing 73 redundant directions on the image classification task increased total AdamW time by 4.43%. Block recomputation roughly halved peak allocation for 16,384 positions in one microbatch while increasing time to target by 22.30–23.60%. Both outcomes motivate comparing total cost under a common quality condition.</p></section><section id="public-checks" class="note-section"><h2>Public checks</h2><p>Run the following from this repository root with Python 3.12. It reads the 30 plotted points, checks the pairing summary to plotting precision, and checks the capacity calculations given the stated class counts. These checks establish internal consistency. Reproducing training or enumerating the classes needs the corresponding research artifacts.</p>
+<pre tabindex="0" aria-label="Code example"><code>from statistics import mean, stdev
+from xml.etree import ElementTree
+
+assert (8 * 30, 4 * 30) == (240, 120)
+assert round(2.110932 - 2.134703, 6) == -0.023771
+for name in (&quot;rescaling&quot;, &quot;rescaling-narrow&quot;):
+    svg = ElementTree.parse(f&quot;docs/figures/{name}.svg&quot;)
+    # The zero line is y=108 and a loss change of -0.01 adds 42.7 units.
+    delta = [(108 - float(p.get(&quot;cy&quot;))) / 4270 for p in svg.iter()
+             if p.get(&quot;class&quot;) == &quot;ink halo&quot;]
+    assert len(delta) == 30 and max(delta) &lt; 0
+    m = mean(delta)
+    h = 2.045229642 * stdev(delta) / len(delta)**0.5
+    expected = (-0.023771, -0.027694, -0.019848)
+    assert all(abs(x - y) &lt; 2e-6 for x, y in zip((m, m-h, m+h), expected))
+assert (182 - 1).bit_length() == 8
+assert (142_800_896**5 - 1).bit_length() == 136 == 17 * 8</code></pre></section><section id="cover" class="note-section"><h2>Cover</h2><figure class="original-cover"><img src="assets/momentum.svg" width="1000" height="336" alt="The original PCAG dark cover, with 45 blue damped momentum modes."><figcaption><a href="assets/momentum.svg">Original analytic cover (SVG)</a></figcaption></figure><p>The cover is an analytic illustration, separate from the training measurements. We consider a scalar quadratic <span class="math">f(x)=λ x<sup>2</sup>/2</span> with the heavy-ball recurrence</p>
+<div class="equation">x<sub>k+1</sub> = (1+β−ηλ)x<sub>k</sub> − βx<sub>k−1</sub>.</div>
+<p>Take <span class="math">r=exp(-0.026)</span>, <span class="math">β=r<sup>2</sup></span> and <span class="math">ηλ=1+β-2rcosθ</span>. The two characteristic roots are <span class="math">rexp(± iθ)</span>. The initial conditions <span class="math">x<sub>0</sub>=1</span> and <span class="math">x<sub>-1</sub>=cos(θ)/r</span> select the solution</p>
+<div class="equation">x<sub>k</sub>(θ) = r<sup>k</sup> cos(kθ).</div>
+<p>For <span class="math">j=0,…,44</span>, set <span class="math">u=j/44</span> and <span class="math">θ=0.07+0.8u</span> radians. These 45 modes share the same current coordinate. The curvature and the preceding coordinate vary, so the drawing does not isolate a causal effect of either one. The cover projects <span class="math">(k,u,x<sub>k</sub>)</span> to <span class="math">(415+655t+140u, 93+244u-143x<sub>k</sub>-107t)</span> with <span class="math">t=k/35</span>. The drawing samples the continuous extension at 126 evenly spaced values of <span class="math">t</span> from 0 to 1 and crops the result to the frame. Only integer <span class="math">k</span> represent optimizer updates.</p></section><section id="archive" class="note-section"><h2>Archive</h2><p>The original research archive retains the implementation name <code>PCAG-Transformer</code>. The early name Per-Coordinate Adaptive Gradient and the original experiment identifiers are preserved for traceability. This repository contains the research overview, figures and reading notes. The following IDs identify revisions in the separate archive.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Material</th><th scope="col">Archive revision</th></tr></thead><tbody><tr><td>Rescaling study, protocol audit and original terminology</td><td><code>a45d4065fc71a37a9b275885d0cc0df8be73299b</code></td></tr><tr><td>Unit-circle observations</td><td><code>6758309d7c02b45a7357707064107ebf1e2ae631</code></td></tr><tr><td>State bounds, optimizer and recomputation studies</td><td><code>7d41ce850d593e35340f65ba5a3e92d265b9827b</code></td></tr><tr><td>Transformer comparisons and coding counts</td><td><code>b8be0a0172444cf82aa399911dacd25862295f07</code></td></tr></tbody></table></div>
+<details><summary>Original archive commands · requires access to the corresponding revision</summary><p>In the rescaling archive, use its locked uv environment and Lean toolchain. These commands recompute the rescaling summary, build the formalized results and check 19 historical evidence records. The default suite skips <code>check_pcag</code>, which requires local originals. These commands do not launch training.</p>
+<pre tabindex="0" aria-label="Code example"><code>uv run --isolated --frozen --only-group numerical python -B tools/gsod/check_e.py
+lake build
+uv run --isolated --frozen --only-group numerical python -B tools/gsod/check_all.py</code></pre>
+<p>For the Transformer comparison, run the following from the root of the matching archive revision with Python 3.12 and its numerical records. A GPU and the training corpus are unnecessary for this step.</p>
+<pre tabindex="0" aria-label="Code example"><code>python -B experiments/v2026.12.22/codex/r9/gpu/records.py</code></pre></details>
+<p>For a replication question, specify the claim, revision and comparison of interest in an email to <a href="mailto:research@pcag-lab.org">research@pcag-lab.org</a>.</p></section></article></div>
+    </div></main>
+<footer class="site-footer"><div class="shell footer-inner">
+      <a class="brand" href="index.html">PCAG<span aria-hidden="true">.</span></a>
+      <p>Predictive Control and Adaptive Geometry</p>
+      <div><a href="mailto:research@pcag-lab.org">research@pcag-lab.org</a> <span aria-hidden="true">/</span> <a href="https://github.com/maomuxz/PCAG-Transformer">GitHub ↗</a></div>
+    </div></footer>
+</body></html>
