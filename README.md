@@ -1,6 +1,6 @@
 # ![PCAG · Predictive Control and Adaptive Geometry · 45 quadratic momentum modes](docs/figures/momentum.svg)
 
-[中文](README.zh.md) · [Research](#research-framework) · [Study](#rescaling-study) · [Cost](#training-cost) · [Verify](#reproduction) · [Contact](#open-questions-and-collaboration)
+**[Project website](https://pcag-lab.org/)** · [中文](README.zh.md) · [Research](#research-framework) · [Study](#rescaling-study) · [Cost](#training-cost) · [Verify](#reproduction) · [Contact](#open-questions-and-collaboration)
 
 **PCAG aims to develop a unified geometric and information-theoretic framework for neural optimization dynamics.**
 
