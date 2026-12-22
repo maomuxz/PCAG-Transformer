@@ -225,8 +225,7 @@
     trackNavigation('.direction-nav a', '-28% 0px -68% 0px');
     trackNavigation('.note-aside a', '-20% 0px -64% 0px');
 
-    // The fixed desktop header changes its palette at the boundary between
-    // the dark visual opening and the editorial reading surface.
+    // Match the sticky header to the surface directly below it.
     const header = document.querySelector('.site-header');
     const paperSections = Array.from(document.querySelectorAll('.paper'));
     let headerObserver = null;
@@ -251,11 +250,234 @@
     window.addEventListener('resize', observeReadingSurface, { passive: true });
   }
 
+  // Each plate is an analytic illustration with the same ink and scroll clock.
+  // The seam at a chapter boundary is decorative, not a plotted observation.
+  const tau = 2 * Math.PI;
+  const clamp = value => Math.min(1, Math.max(0, value));
+  const scenes = [
+    // Orbits (c a, b / c) on the positive quadrant, viewed obliquely.
+    function equivalence({ trace, dot }, progress) {
+      for (let i = 0; i <= 26; i++) {
+        const radius = 0.34 + i / 31;
+        const orbit = t => {
+          const u = (t - 0.5) * 3.28;
+          const a = radius * Math.exp(u);
+          const b = radius * Math.exp(-u);
+          return [300 + 49 * (a - b), 299 - 37 * (a + b) - 38 * radius];
+        };
+        trace(orbit, i === 16 ? 1 : 0.44, 72);
+        if (i % 2 === 0) dot(orbit(0.16 + progress * 0.68), i === 16 ? 4 : 2.2);
+      }
+    },
+
+    // Opposite hidden signs at a shared observation. The histories are schematic.
+    function observations({ trace, dot }, progress) {
+      for (const sign of [-1, 1]) {
+        for (let i = 0; i <= 14; i++) {
+          const branch = t => {
+            const x = t * 2 - 1;
+            const spread = Math.sin(x * 2.44) * (42 + i * 5.5);
+            return [4 + 592 * t, 140 + sign * spread * (1 + 0.12 * Math.cos(6 * x + progress * tau))];
+          };
+          trace(branch, i === 14 ? 0.96 : 0.4, 96);
+          if (i % 4 === 2) dot(branch(progress), i === 14 ? 3.6 : 1.8);
+        }
+      }
+      dot([300, 140], 4);
+    },
+
+    // A rotating two-coordinate Jacobian J(t) = [cos t, sin t], P = I.
+    // Each row is a cross-time inner product with exponential memory.
+    function history({ trace, dot }, progress) {
+      for (let i = 0; i <= 30; i++) {
+        const t = i / 30;
+        const kernel = s => {
+          const lag = s * 8.8;
+          const angle = u => u + 0.55 * Math.sin(u + progress * tau);
+          const value = Math.exp(-0.18 * lag) * Math.cos(angle(t * 6) - angle(t * 6 - lag));
+          return [35 + 388 * s + 148 * t, 108 + 101 * t - 53 * s - 87 * value];
+        };
+        trace(kernel, i % 10 === 0 ? 0.9 : 0.4, 96);
+        if (i % 3 === 0) dot(kernel(progress), 2.1);
+      }
+    },
+
+    // A unit vector in C² with fixed component magnitudes, drawn in projection.
+    // The circular sections all keep the same radius as the phases advance.
+    function phase({ trace, dot }, progress) {
+      for (let i = 0; i < 26; i++) {
+        const u = i / 25;
+        const twist = u * Math.PI + progress * 1.45;
+        const orbit = t => {
+          const angle = tau * t;
+          const x = Math.cos(angle) * Math.SQRT1_2;
+          const y = Math.sin(angle) * Math.SQRT1_2;
+          return [130 + u * 340 + 149 * x, 140 + 142 * (y * Math.cos(twist) + 0.35 * x * Math.sin(twist))];
+        };
+        trace(orbit, i % 5 === 0 ? 0.72 : 0.34, 96);
+        dot(orbit(progress + u * 0.67), i % 5 === 0 ? 3 : 1.55);
+      }
+    },
+
+    // Continuous visual interpolation of z_k = z_0 (r exp(i omega))^k.
+    function spectrum({ trace, dot }, progress) {
+      for (let i = 0; i < 18; i++) {
+        const spiral = t => {
+          const k = 28 * t;
+          const angle = 0.56 * k + i * tau / 18 + progress * 1.8;
+          const radius = Math.exp(-0.093 * k);
+          return [300 + 273 * radius * Math.cos(angle), 140 + 133 * radius * Math.sin(angle)];
+        };
+        trace(spiral, i % 3 === 0 ? 0.82 : 0.4, 144);
+        dot(spiral(0.06 + progress * 0.54), 2.55);
+      }
+    },
+
+    // Phase differences are vertex potential differences on a weighted graph.
+    function feedback({ trace, dot }, progress) {
+      const n = 22;
+      const vertices = Array.from({ length: n }, (_, i) => {
+        const a = tau * i / n;
+        const phase = a + 0.215 * Math.sin(3 * a + tau * progress) + 0.6 * progress;
+        return [300 + 246 * Math.cos(phase), 140 + 119 * Math.sin(phase)];
+      });
+      vertices.forEach(([x, y], i) => {
+        for (const step of [1, 4, 8, 9]) {
+          const [x2, y2] = vertices[(i + step) % n];
+          trace(t => [x + (x2 - x) * t, y + (y2 - y) * t], step === 1 ? 0.9 : 0.32, 20);
+        }
+        dot([x, y], i % 3 === 0 ? 4 : 2.4);
+      });
+    },
+  ];
+
+  function makePlate(canvas) {
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    const scene = scenes[Number(canvas.dataset.scene) - 1];
+    const dark = canvas.closest('.night') !== null;
+    const blue = dark ? '#a4c8fa' : '#245585';
+    const accent = dark ? '#edf2f3' : '#245585';
+    const seam = !scene;
+    const height = seam ? 100 : 280;
+    let previous = null;
+    let gather = 0;
+    let stroke = 0;
+
+    function trace(point, opacity, count) {
+      context.beginPath();
+      for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        let [x, y] = point(t);
+        // Outside the central reading band the lines gather into a common
+        // ribbon. Only the fully unfolded plate depicts the analytic example.
+        if (gather > 0) {
+          const ribbon = 140 + 53 * Math.sin(t * tau + stroke * 0.042);
+          x += (22 + 556 * t - x) * gather;
+          y += (ribbon - y) * gather;
+        }
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      stroke++;
+      context.globalAlpha = opacity * (1 - 0.68 * gather);
+      context.lineWidth = opacity > 0.7 ? 1.65 : 1.05;
+      context.stroke();
+    }
+
+    function dot([x, y], r) {
+      context.globalAlpha = Math.max(0, 1 - 4 * gather);
+      context.beginPath();
+      context.arc(x, y, r, 0, tau);
+      context.fill();
+    }
+
+    function bridge(progress) {
+      // A single stroke spans both surfaces. Its crest passes the seam at
+      // precisely the same scroll position in either direction.
+      const ink = context.createLinearGradient(0, 0, 0, 100);
+      ink.addColorStop(0, 'transparent');
+      ink.addColorStop(0.49, blue);
+      ink.addColorStop(0.51, dark ? '#245585' : '#a4c8fa');
+      ink.addColorStop(1, 'transparent');
+      context.strokeStyle = ink;
+      if (dark) {
+        context.translate(600, 0);
+        context.scale(-1, 1);
+      }
+      for (let i = -7; i <= 7; i++) {
+        const curve = t => [
+          300 + 268 * Math.sin((t - 0.5) * Math.PI) + i * (4 + 7 * Math.cos(tau * (t - progress))),
+          100 * t,
+        ];
+        trace(curve, i === 0 ? 0.95 : 0.36, 48);
+        if (i === 0 && progress > 0.06 && progress < 0.94) {
+          context.fillStyle = (progress < 0.5) === dark ? '#a4c8fa' : '#245585';
+          dot(curve(progress), 3.1);
+        }
+      }
+    }
+
+    return (bounds, viewport, still) => {
+      const center = bounds.top + bounds.height / 2;
+      const time = still ? 0.42 : clamp(0.5 + (viewport * 0.48 - center) / (viewport * (seam ? 0.43 : 1.04)));
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(bounds.width * ratio);
+      const h = Math.round(bounds.height * ratio);
+      if (!w || !h) return;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      } else if (previous === time) return;
+      previous = time;
+      context.setTransform(w / 600, 0, 0, h / height, 0, 0);
+      context.clearRect(0, 0, 600, height);
+      context.strokeStyle = blue;
+      context.fillStyle = accent;
+      if (scene) {
+        const edge = clamp((Math.abs(time - 0.5) - 0.32) / 0.18);
+        gather = edge * edge * (3 - 2 * edge);
+        stroke = 0;
+        scene({ trace, dot }, time);
+      } else {
+        bridge(time);
+      }
+    };
+  }
+
+  const plates = Array.from(document.querySelectorAll('.chapter-art, .seam'), canvas => ({
+    canvas, paint: makePlate(canvas),
+  })).filter(plate => plate.paint);
+
+  if (plates.length) document.documentElement.classList.add('has-plates');
+
+  function paintPlates() {
+    const viewport = window.innerHeight;
+    const boxes = plates.map(({ canvas }) => canvas.getBoundingClientRect());
+    plates.forEach(({ paint }, i) => {
+      const bounds = boxes[i];
+      if (motion.matches || (bounds.bottom >= -100 && bounds.top <= viewport + 100)) {
+        paint(bounds, viewport, motion.matches);
+      }
+    });
+  }
+
+  // Preserve the section when switching between the two home pages.
+  const language = document.querySelector('.home .language');
+  if (language) {
+    const destination = language.getAttribute('href');
+    function matchSection() {
+      const hash = location.hash;
+      language.href = destination + (document.getElementById(hash.slice(1)) ? hash : '');
+    }
+    window.addEventListener('hashchange', matchSection);
+    matchSection();
+  }
+
   // Scroll-linked depth lives on decorative layers. Chapter titles settle
   // into their reading position before the center of the viewport.
   const depthZones = Array.from(document.querySelectorAll('[data-parallax-zone]'), zone => ({
     zone,
-    guide: zone.querySelector('.chapter-rule'),
     heading: zone.querySelector('.direction-heading'),
     headingSide: Number(zone.id.slice(-2)) % 2 === 1 ? 1 : -1,
     hero: zone.classList.contains('hero'),
@@ -312,17 +534,17 @@
       scrollDirty = false;
       const scrollable = document.documentElement.scrollHeight - viewportHeight;
       readingProgress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      depths = depthZones.map(({ zone, layers, guide, heading, headingSide, hero }) => {
+      depths = depthZones.map(({ zone, layers, heading, headingSide, hero }) => {
         const bounds = zone.getBoundingClientRect();
         const visible = bounds.bottom > 0 && bounds.top < viewportHeight;
         const centerOffset = viewportHeight / 2 - bounds.top - Math.min(bounds.height, viewportHeight) / 2;
         const fraction = Math.min(1, Math.max(-1, centerOffset / viewportHeight));
-        const entryProgress = Math.min(1, Math.max(0, (viewportHeight * 0.94 - bounds.top) / (viewportHeight * 0.70)));
-        const departure = Math.min(1, Math.max(0, -bounds.top / bounds.height));
-        const headingTop = heading && visible ? bounds.top + heading.offsetTop : 0;
-        const headingOffset = mobileLayout ? 0 :
-          Math.min(1, Math.max(0, (headingTop - viewportHeight * 0.68) / (viewportHeight * 0.32)));
-        return { zone, layers, guide, heading, headingSide, hero, visible, fraction, entryProgress, departure, headingOffset };
+        const departure = clamp(-bounds.top / bounds.height);
+        const headingTop = heading && visible && !mobileLayout
+          ? bounds.top + heading.parentElement.offsetTop + heading.offsetTop
+          : 0;
+        const headingOffset = clamp((headingTop / viewportHeight - 0.68) / 0.32);
+        return { zone, layers, heading, headingSide, hero, visible, fraction, departure, headingOffset };
       });
     }
 
@@ -356,11 +578,11 @@
     // Layout reads above are batched before transform writes. Only the layers
     // intersecting the viewport receive scroll updates or compositor hints.
     if (scrolling) {
+      paintPlates();
       if (progress) progress.style.transform = `scaleX(${readingProgress})`;
-      depths.forEach(({ zone, layers, guide, heading, headingSide, hero, visible, fraction, entryProgress, departure, headingOffset }) => {
+      depths.forEach(({ zone, layers, heading, headingSide, hero, visible, fraction, departure, headingOffset }) => {
         zone.classList.toggle('depth-visible', visible);
         if (visible) {
-          if (guide) guide.style.transform = `scaleX(${entryProgress})`;
           if (heading) {
             const shift = headingOffset * headingOffset;
             heading.style.transform = shift > 0 ?
@@ -444,9 +666,9 @@
     document.documentElement.classList.toggle('parallax-ready', !motion.matches);
     if (motion.matches) {
       clearEffects();
-      depthZones.forEach(({ zone, layers, guide, heading }) => {
+      paintPlates();
+      depthZones.forEach(({ zone, layers, heading }) => {
         zone.classList.remove('depth-visible');
-        if (guide) guide.style.transform = '';
         if (heading) heading.style.transform = '';
         layers.forEach(({ element }) => { element.style.transform = ''; });
       });
@@ -455,6 +677,10 @@
     }
   }
 
+  if (plates.length && 'ResizeObserver' in window) {
+    const resizePlates = new ResizeObserver(() => motion.matches ? paintPlates() : onScroll());
+    plates.forEach(({ canvas }) => resizePlates.observe(canvas));
+  }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   document.addEventListener('pointermove', onPointerMove, { passive: true });
