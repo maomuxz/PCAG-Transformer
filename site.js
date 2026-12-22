@@ -256,6 +256,7 @@
   // research text, plots and controls retain their ordinary document geometry.
   const depthZones = Array.from(document.querySelectorAll('[data-parallax-zone]'), zone => ({
     zone,
+    guide: zone.querySelector('.chapter-rule'),
     layers: Array.from(zone.querySelectorAll('[data-parallax]'), layer => ({
       element: layer,
       distance: Number(layer.dataset.parallax),
@@ -305,12 +306,13 @@
       scrollDirty = false;
       const scrollable = document.documentElement.scrollHeight - viewportHeight;
       readingProgress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      depths = depthZones.map(({ zone, layers }) => {
+      depths = depthZones.map(({ zone, layers, guide }) => {
         const bounds = zone.getBoundingClientRect();
         const visible = bounds.bottom > 0 && bounds.top < viewportHeight;
         const centerOffset = viewportHeight / 2 - bounds.top - Math.min(bounds.height, viewportHeight) / 2;
         const fraction = Math.min(1, Math.max(-1, centerOffset / viewportHeight));
-        return { zone, layers, visible, fraction };
+        const entryProgress = Math.min(1, Math.max(0, (viewportHeight * 0.88 - bounds.top) / (viewportHeight * 0.60)));
+        return { zone, layers, guide, visible, fraction, entryProgress };
       });
     }
 
@@ -345,9 +347,10 @@
     // intersecting the viewport receive scroll updates or compositor hints.
     if (scrolling) {
       if (progress) progress.style.transform = `scaleX(${readingProgress})`;
-      depths.forEach(({ zone, layers, visible, fraction }) => {
+      depths.forEach(({ zone, layers, guide, visible, fraction, entryProgress }) => {
         zone.classList.toggle('depth-visible', visible);
         if (visible) {
+          if (guide) guide.style.transform = `scaleX(${entryProgress})`;
           layers.forEach(({ element, distance }) => {
             element.style.transform = `translate3d(0, ${(fraction * distance * depthScale).toFixed(2)}px, 0)`;
           });
@@ -421,8 +424,9 @@
     document.documentElement.classList.toggle('parallax-ready', !motion.matches);
     if (motion.matches) {
       clearEffects();
-      depthZones.forEach(({ zone, layers }) => {
+      depthZones.forEach(({ zone, layers, guide }) => {
         zone.classList.remove('depth-visible');
+        if (guide) guide.style.transform = '';
         layers.forEach(({ element }) => { element.style.transform = ''; });
       });
     } else {
