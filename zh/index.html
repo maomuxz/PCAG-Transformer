@@ -20,11 +20,11 @@
 <div class="reading-progress" aria-hidden="true"></div><main id="main" tabindex="-1">
 <section class="hero" data-parallax-zone data-pointer-surface>
   <div class="motion-decor" aria-hidden="true">
-    <div class="hero-depth-grid" data-parallax="36"></div>
+    <div class="hero-depth-grid" data-parallax="128"></div>
     <div class="pointer-glow hero-glow"></div>
   </div>
   <figure class="hero-figure">
-    <div class="figure-plot" data-parallax="84"><div class="trajectory-plane"><img src="../assets/momentum-trajectory.svg" width="600" height="336" alt="二次目标上的 45 条阻尼动量模态 · 解析示意"><canvas aria-hidden="true" hidden></canvas></div></div>
+    <div class="figure-plot" data-parallax="210" data-parallax-x="48" data-parallax-zoom="0.26"><div class="trajectory-plane"><img src="../assets/momentum-trajectory.svg" width="600" height="336" alt="二次目标上的 45 条阻尼动量模态 · 解析示意"><canvas aria-hidden="true" hidden></canvas></div></div>
   </figure>
   <div class="shell hero-inner">
   <div class="hero-copy"><p class="eyebrow">优化动力学研究</p><h1>神经网络优化动力学的几何与信息论</h1>
@@ -38,10 +38,13 @@
 <section class="statement paper"><div class="shell statement-grid"><h2>英文研究摘要</h2><p lang="en">Our PCAG research project aims to develop a unified geometric and information-theoretic framework for neural optimization dynamics. We model optimizers as stateful dynamical systems evolving across parameter spaces, equivalence classes of network representations, and function spaces under finite information and computational constraints. The central challenge is to characterize how symmetry, geometry, internal memory, and observability jointly determine learning trajectories, and to derive principled mechanisms for selecting more effective trajectories. Our approach integrates quotient geometry and equivariant state transport, time-dependent operators in function space, information-theoretic lower bounds on optimizer memory, Hilbert-space representations of probability, spectral analysis of complex-valued dynamics, and geometry-aware feedback control. A completed 240-run controlled experiment on function-preserving parameter rescaling provides an empirical starting point. We seek to extend this evidence into rigorous theorems, falsifiable conjectures, counterexamples, and reproducible algorithms evaluated against established optimizers under matched computational budgets.</p></div></section>
 <section class="research-section" id="research">
   <div class="paper research-intro" data-parallax-zone>
-    <div class="motion-decor" aria-hidden="true"><div class="section-depth-grid paper-depth-grid" data-parallax="32"></div></div>
+    <div class="motion-decor" aria-hidden="true"><div class="section-depth-grid paper-depth-grid" data-parallax="88"></div></div>
     <div class="shell"><div class="section-heading"><h2>研究框架</h2><p>技术依据与复核说明为英文。</p></div><p>研究从 <a href="#rescaling">240 次保持函数不变的参数缩放实验</a>出发。下面六个方向都指向同一个问题，怎样在相同的计算预算下选择更有效的学习轨迹？</p><aside class="research-index"><nav class="direction-nav" aria-label="研究方向导航"><a href="#direction-01" aria-label="等价参数流形与优化轨迹的共轭"><span>01</span>等价表示</a><a href="#direction-02" aria-label="优化器状态的信息下界"><span>02</span>状态信息</a><a href="#direction-03" aria-label="参数空间到函数空间的时变算子理论"><span>03</span>时变算子</a><a href="#direction-04" aria-label="概率振幅、Hilbert 几何与优化动力学"><span>04</span>Hilbert 几何</a><a href="#direction-05" aria-label="复数动量与优化器的谱动力学"><span>05</span>谱动力学</a><a href="#direction-06" aria-label="尺度–相位几何与等价类上的反馈控制"><span>06</span>反馈控制</a></nav></aside></div>
   </div><div class="research-rows"><article class="research-row night" id="direction-01" data-parallax-zone>
-      <div class="motion-decor" aria-hidden="true"><div class="chapter-depth-grid" data-parallax="38"></div></div>
+      <div class="motion-decor" aria-hidden="true">
+        <div class="chapter-depth-grid" data-parallax="90"></div>
+        <div class="chapter-contours" data-parallax="-164" data-parallax-x="-76" data-parallax-zoom="0.12"></div>
+      </div>
       <div class="shell research-row-inner"><div class="chapter-rule" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">01</span><h3>等价参数流形与优化轨迹的共轭</h3><p class="discipline"><strong>微分几何 · 群作用</strong></p></div>
       <div class="direction-body"><div class="direction-known"><p class="research-question">设群 G 作用于参数空间 Θ 且保持网络函数不变。怎样同步变换优化器状态，让训练动力学能在商空间 Θ/G 上定义？</p><p><strong>条件结论</strong>　<a href="../evidence.html#conjugacy">可逆线性换坐标的 Momentum 推导</a>表明，同步变换梯度型动量和预条件矩阵，可以逐步复原参考轨迹。若完整更新共轭且函数保持不变，每一步预测都相同。<a href="../evidence.html#conjugacy">仅搬运动量</a>可能失效。</p></div>
@@ -49,7 +52,10 @@
       </div>
     </article>
 <article class="research-row paper" id="direction-02" data-parallax-zone>
-      <div class="motion-decor" aria-hidden="true"><div class="chapter-depth-grid" data-parallax="38"></div></div>
+      <div class="motion-decor" aria-hidden="true">
+        <div class="chapter-depth-grid" data-parallax="90"></div>
+        <div class="chapter-contours" data-parallax="-164" data-parallax-x="76" data-parallax-zoom="0.12"></div>
+      </div>
       <div class="shell research-row-inner"><div class="chapter-rule" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">02</span><h3>优化器状态的信息下界</h3><p class="discipline"><strong>信息论 · 动力系统 · 可观测性</strong></p></div>
       <div class="direction-body"><div class="direction-known"><p class="research-question">给定参数、梯度和有限维历史，哪些未来轨迹仍无法区分？允许预测误差后，最少需要保留多少信息？</p><p><strong>反例与下界</strong>　<a href="../evidence.html#state-and-observation">两条可达的动量历史</a>有相同的当前参数、梯度、输出和动量绝对值，却要求不同的最优缩放。对这对历史，补一位符号即可选对。<a href="../evidence.html#state-and-observation">另一个 Adam 下界</a>表明，两步梯度可在全空间独立变化时，即使已知一阶矩，精确恢复二阶矩仍可能需要与参数等维的连续编码。</p></div>
@@ -57,7 +63,10 @@
       </div>
     </article>
 <article class="research-row night" id="direction-03" data-parallax-zone>
-      <div class="motion-decor" aria-hidden="true"><div class="chapter-depth-grid" data-parallax="38"></div></div>
+      <div class="motion-decor" aria-hidden="true">
+        <div class="chapter-depth-grid" data-parallax="90"></div>
+        <div class="chapter-contours" data-parallax="-164" data-parallax-x="-76" data-parallax-zoom="0.12"></div>
+      </div>
       <div class="shell research-row-inner"><div class="chapter-rule" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">03</span><h3>参数空间到函数空间的时变算子理论</h3><p class="discipline"><strong>泛函分析 · 算子理论</strong></p></div>
       <div class="direction-body"><div class="direction-known"><p class="research-question">从 K<sub>t</sub> = J<sub>t</sub> P<sub>t</sub> J<sub>t</sub><sup>⊤</sup> 出发，研究过去的梯度如何经 Momentum 或 Adam 影响今天的函数更新。J<sub>t</sub> 是输出对参数的雅可比矩阵，P<sub>t</sub> 是当步预条件矩阵。</p><p><strong>解析边界</strong>　<a href="../evidence.html#time-dependent-operators">跨时核推导与勘误</a>给出零初始动量的精确历史展开。当前雅可比一般只给出非线性输出的一阶变化。跨越 ReLU 折点时，有限步变化要沿路径分段计算。</p></div>
@@ -65,7 +74,10 @@
       </div>
     </article>
 <article class="research-row paper" id="direction-04" data-parallax-zone>
-      <div class="motion-decor" aria-hidden="true"><div class="chapter-depth-grid" data-parallax="38"></div></div>
+      <div class="motion-decor" aria-hidden="true">
+        <div class="chapter-depth-grid" data-parallax="90"></div>
+        <div class="chapter-contours" data-parallax="-164" data-parallax-x="76" data-parallax-zoom="0.12"></div>
+      </div>
       <div class="shell research-row-inner"><div class="chapter-rule" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">04</span><h3>概率振幅、Hilbert 几何与优化动力学</h3><p class="discipline"><strong>信息几何 · 泛函分析</strong></p></div>
       <div class="direction-body"><div class="direction-known"><p class="research-question">从 ψ = √p · e<sup>iφ</sup> 出发，考察 Fisher 度量、Fubini–Study 度量、密度算子与规范自由度。哪些相位信息真正可观测？</p><p><strong>度量恒等式</strong>　在固定正支撑和射线角归一化下，<a href="../evidence.html#hilbert-geometry">Fubini–Study 线元的平方</a>等于 Fisher–Rao 线元平方的四分之一加上相位微分的加权方差。<a href="../evidence.html#hilbert-geometry">只读实部</a>仍可能分不清共轭相位。</p></div>
@@ -73,7 +85,10 @@
       </div>
     </article>
 <article class="research-row night" id="direction-05" data-parallax-zone>
-      <div class="motion-decor" aria-hidden="true"><div class="chapter-depth-grid" data-parallax="38"></div></div>
+      <div class="motion-decor" aria-hidden="true">
+        <div class="chapter-depth-grid" data-parallax="90"></div>
+        <div class="chapter-contours" data-parallax="-164" data-parallax-x="-76" data-parallax-zoom="0.12"></div>
+      </div>
       <div class="shell research-row-inner"><div class="chapter-rule" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">05</span><h3>复数动量与优化器的谱动力学</h3><p class="discipline"><strong>复分析 · 谱理论 · 控制论</strong></p></div>
       <div class="direction-body"><div class="direction-known"><p class="research-question">极点、相位和阻尼如何影响振荡记忆？谱半径预测的长期行为，与非正规算子的短期放大能相差多远？</p><p><strong>反例</strong>　<a href="../evidence.html#spectral-dynamics">两个固定递推</a>的谱半径均为 1/√2，交替执行却会发散。这里的复数递推也可用<a href="../evidence.html#spectral-dynamics">两个实通道</a>精确表示，比较时必须计入两个通道的成本。</p></div>
@@ -81,7 +96,10 @@
       </div>
     </article>
 <article class="research-row paper" id="direction-06" data-parallax-zone>
-      <div class="motion-decor" aria-hidden="true"><div class="chapter-depth-grid" data-parallax="38"></div></div>
+      <div class="motion-decor" aria-hidden="true">
+        <div class="chapter-depth-grid" data-parallax="90"></div>
+        <div class="chapter-contours" data-parallax="-164" data-parallax-x="76" data-parallax-zoom="0.12"></div>
+      </div>
       <div class="shell research-row-inner"><div class="chapter-rule" aria-hidden="true"></div>
       <div class="direction-heading"><span class="direction-number">06</span><h3>尺度–相位几何与等价类上的反馈控制</h3><p class="discipline"><strong>图论 · 几何 · 变分法</strong></p></div>
       <div class="direction-body"><div class="direction-known"><p class="research-question">把等价表示之间的移动写成连续控制问题。在保持当前网络函数的约束下，能否用尺度与相位的耦合改变未来学习，并为选择给出最优性证书？</p><p><strong>条件定理</strong>　在<a href="../evidence.html#feedback">加权相位图</a>上，逐边最优相位差能同时实现，当且仅当它们沿每条环路的有向和模 2π 为零。可分解权重且相位偏移为势差的完全图还有精确全局能量下界。这个结论只覆盖图上的能量。</p></div>
@@ -89,7 +107,7 @@
       </div>
     </article></div><div class="paper research-outro"><div class="shell"><p><a href="../evidence.html">数学说明</a> · <a href="../evidence.html#research-tracks">六个问题与原研究分支</a> · <a href="../evidence.html#state-and-observation">D1 下的 E1 单位圆研究</a></p></div></div>
 </section>
-<section class="night section study-feature" id="rescaling" data-parallax-zone><div class="motion-decor" aria-hidden="true"><div class="section-depth-grid" data-parallax="36"></div></div><div class="shell">
+<section class="night section study-feature" id="rescaling" data-parallax-zone><div class="motion-decor" aria-hidden="true"><div class="section-depth-grid" data-parallax="100"></div><div class="feature-contours" data-parallax="-150" data-parallax-zoom="0.18"></div></div><div class="shell">
   <div class="section-heading"><h2>缩放实验</h2><a href="../reproducibility.html#exploration">实验依据（英文） ↗</a></div>
   <div class="study-stats"><div><strong>240</strong><span>探索运行</span></div><div><strong>120</strong><span>确认运行</span></div><div><strong>30/30</strong><span>配对种子均下降</span></div></div>
   <div class="study-body"><p><strong>当前函数相同，训练轨迹为什么会分叉？</strong></p>
@@ -116,7 +134,7 @@
 <section class="night section literature" id="literature"><div class="shell editorial-grid"><h2>相关文献</h2><div><ul><li><strong>对称性与状态</strong>　<a href="https://arxiv.org/abs/1506.02617">Path-SGD</a> · <a href="https://arxiv.org/abs/2305.13404">利用参数对称性优化</a> · <a href="https://arxiv.org/abs/1412.6980">Adam</a></li><li><strong>函数与观测</strong>　<a href="https://arxiv.org/abs/1806.07572">神经切线核</a> · <a href="https://arxiv.org/abs/1210.7752">极化与相位恢复</a> · <a href="https://arxiv.org/abs/0905.3174">角同步</a></li><li><strong>谱与控制</strong>　<a href="https://proceedings.mlr.press/v151/lorraine22a.html">Complex Momentum</a> · <a href="https://arxiv.org/abs/2103.08017">瞬态放大</a> · <a href="https://arxiv.org/abs/1408.3595">用控制理论分析优化算法</a></li><li><strong>计算与存储</strong>　<a href="https://arxiv.org/abs/1910.02653">Checkmate</a> · <a href="https://arxiv.org/abs/2205.05198">选择性重算</a> · <a href="https://github.com/Dao-AILab/flash-attention/blob/main/flash_attn/layers/rotary.py">FlashAttention 原位旋转</a></li></ul>
 <p><a href="../evidence.html">断言与反例</a> · <a href="../reproducibility.html">实测结果和适用范围</a></p></div></div></section>
 <section class="paper section reproduce" id="reproduction"><div class="shell editorial-grid"><h2>复核方法</h2><div><p><a href="../reproducibility.html#public-checks">公开复核</a>可用 Python 标准库复算报告中的算术与部分下界。<a href="../reproducibility.html#archive">复现说明</a>列出完整复核所需的归档版本、原命令与访问条件。研究代码与运行记录另行保存。</p><div class="reproduce-links"><a class="button" href="../reproducibility.html#public-checks">公开复核（英文） ↗</a><a class="text-action" href="../reproducibility.html">完整复核说明（英文） ↗</a></div></div></div></section>
-<section class="section contact" id="contact" data-parallax-zone data-pointer-surface><div class="motion-decor" aria-hidden="true"><div class="section-depth-grid" data-parallax="42"></div><div class="pointer-glow hero-glow"></div></div><div class="shell editorial-grid"><h2>开放问题与合作</h2><div><ol><li><strong>状态搬运</strong>　保持函数不变的重缩放，能否在新语料上优于按层调过学习率的同预算对照？</li><li><strong>峰值显存</strong>　序列更长、层数更多时，能否在同一强基线上同时降低分配峰值、保持速度和验证质量？</li><li><strong>反馈价值</strong>　扣除观测成本后，读当前状态是否优于提前排好的切换计划？<a href="../evidence.html#feedback">已有配对实验</a>尚未显示稳定优势。</li></ol>
+<section class="section contact" id="contact" data-parallax-zone data-pointer-surface><div class="motion-decor" aria-hidden="true"><div class="section-depth-grid" data-parallax="100"></div><div class="pointer-glow hero-glow"></div></div><div class="shell editorial-grid"><h2>开放问题与合作</h2><div><ol><li><strong>状态搬运</strong>　保持函数不变的重缩放，能否在新语料上优于按层调过学习率的同预算对照？</li><li><strong>峰值显存</strong>　序列更长、层数更多时，能否在同一强基线上同时降低分配峰值、保持速度和验证质量？</li><li><strong>反馈价值</strong>　扣除观测成本后，读当前状态是否优于提前排好的切换计划？<a href="../evidence.html#feedback">已有配对实验</a>尚未显示稳定优势。</li></ol>
 <p>欢迎提供反例、独立复算或同预算对照。研究联系 <a href="mailto:research@pcag-lab.org">research@pcag-lab.org</a> · <a href="https://github.com/maomuxz/PCAG-Transformer/issues">开放议题</a></p>
 <hr>
 <p><a href="../reproducibility.html#archive">早期工作</a>中的 PCAG 指逐坐标自适应梯度（Per-Coordinate Adaptive Gradient）。归档实现沿用 <code>PCAG-Transformer</code> 和原实验编号。早期重缩放实验 E1 与后来的单位圆分支分属不同研究记录。</p></div></div></section>

@@ -142,10 +142,9 @@
     }
 
     function resize() {
-      const bounds = plot.getBoundingClientRect();
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(bounds.width * ratio));
-      canvas.height = Math.max(1, Math.round(bounds.height * ratio));
+      canvas.width = Math.max(1, Math.round(plot.clientWidth * ratio));
+      canvas.height = Math.max(1, Math.round(plot.clientHeight * ratio));
       draw();
     }
 
@@ -187,7 +186,7 @@
         }
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
-    document.querySelectorAll('.section-heading, .research-row, .study-figure, .editorial-grid').forEach(element => entrances.observe(element));
+    document.querySelectorAll('.section-heading, .study-figure, .editorial-grid').forEach(element => entrances.observe(element));
     document.documentElement.classList.add('motion-enabled');
   }
 
@@ -252,14 +251,19 @@
     window.addEventListener('resize', observeReadingSurface, { passive: true });
   }
 
-  // Scroll and pointer motion live only on decorative layers. The foreground
-  // research text, plots and controls retain their ordinary document geometry.
+  // Scroll-linked depth lives on decorative layers. Chapter titles settle
+  // into their reading position before the center of the viewport.
   const depthZones = Array.from(document.querySelectorAll('[data-parallax-zone]'), zone => ({
     zone,
     guide: zone.querySelector('.chapter-rule'),
+    heading: zone.querySelector('.direction-heading'),
+    headingSide: Number(zone.id.slice(-2)) % 2 === 1 ? 1 : -1,
+    hero: zone.classList.contains('hero'),
     layers: Array.from(zone.querySelectorAll('[data-parallax]'), layer => ({
       element: layer,
       distance: Number(layer.dataset.parallax),
+      horizontal: Number(layer.dataset.parallaxX || 0),
+      zoom: Number(layer.dataset.parallaxZoom || 0),
     })),
   }));
   const progress = document.querySelector('.reading-progress');
@@ -298,7 +302,9 @@
       return;
     }
     const viewportHeight = window.innerHeight;
-    const depthScale = window.innerWidth <= 720 ? 0.45 : 1;
+    const mobileLayout = window.innerWidth <= 860;
+    const depthScale = mobileLayout ? 0.45 : 1;
+    const headingShift = window.innerWidth <= 1000 ? 18 : 34;
     const scrolling = scrollDirty;
     let readingProgress = 0;
     let depths = [];
@@ -306,13 +312,17 @@
       scrollDirty = false;
       const scrollable = document.documentElement.scrollHeight - viewportHeight;
       readingProgress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      depths = depthZones.map(({ zone, layers, guide }) => {
+      depths = depthZones.map(({ zone, layers, guide, heading, headingSide, hero }) => {
         const bounds = zone.getBoundingClientRect();
         const visible = bounds.bottom > 0 && bounds.top < viewportHeight;
         const centerOffset = viewportHeight / 2 - bounds.top - Math.min(bounds.height, viewportHeight) / 2;
         const fraction = Math.min(1, Math.max(-1, centerOffset / viewportHeight));
-        const entryProgress = Math.min(1, Math.max(0, (viewportHeight * 0.88 - bounds.top) / (viewportHeight * 0.60)));
-        return { zone, layers, guide, visible, fraction, entryProgress };
+        const entryProgress = Math.min(1, Math.max(0, (viewportHeight * 0.94 - bounds.top) / (viewportHeight * 0.70)));
+        const departure = Math.min(1, Math.max(0, -bounds.top / bounds.height));
+        const headingTop = heading && visible ? bounds.top + heading.offsetTop : 0;
+        const headingOffset = mobileLayout ? 0 :
+          Math.min(1, Math.max(0, (headingTop - viewportHeight * 0.68) / (viewportHeight * 0.32)));
+        return { zone, layers, guide, heading, headingSide, hero, visible, fraction, entryProgress, departure, headingOffset };
       });
     }
 
@@ -347,13 +357,23 @@
     // intersecting the viewport receive scroll updates or compositor hints.
     if (scrolling) {
       if (progress) progress.style.transform = `scaleX(${readingProgress})`;
-      depths.forEach(({ zone, layers, guide, visible, fraction, entryProgress }) => {
+      depths.forEach(({ zone, layers, guide, heading, headingSide, hero, visible, fraction, entryProgress, departure, headingOffset }) => {
         zone.classList.toggle('depth-visible', visible);
         if (visible) {
           if (guide) guide.style.transform = `scaleX(${entryProgress})`;
-          layers.forEach(({ element, distance }) => {
-            element.style.transform = `translate3d(0, ${(fraction * distance * depthScale).toFixed(2)}px, 0)`;
+          if (heading) {
+            const shift = headingOffset * headingOffset;
+            heading.style.transform = shift > 0 ?
+              `translate3d(${(headingSide * headingShift * shift).toFixed(2)}px, ${(62 * shift).toFixed(2)}px, 0)` : '';
+          }
+          layers.forEach(({ element, distance, horizontal, zoom }) => {
+            const x = fraction * horizontal * depthScale;
+            const y = fraction * distance * depthScale;
+            const scale = 1 + (hero ? departure : fraction) * zoom * depthScale;
+            element.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           });
+        } else if (heading) {
+          heading.style.transform = '';
         }
       });
     }
@@ -424,9 +444,10 @@
     document.documentElement.classList.toggle('parallax-ready', !motion.matches);
     if (motion.matches) {
       clearEffects();
-      depthZones.forEach(({ zone, layers, guide }) => {
+      depthZones.forEach(({ zone, layers, guide, heading }) => {
         zone.classList.remove('depth-visible');
         if (guide) guide.style.transform = '';
+        if (heading) heading.style.transform = '';
         layers.forEach(({ element }) => { element.style.transform = ''; });
       });
     } else {
