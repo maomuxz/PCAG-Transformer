@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 844" width="540" height="844" role="img" aria-labelledby="title desc">
+<title id="title">ReLU MLP · Validation at step 10,000</title>
+<desc id="desc">Means and 95% t intervals from 240 exploratory runs. In 30 new seed pairs, the mean difference is −0.023771. The band is its 95% paired t interval.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#111b22}
+.paper{fill:#f2f5f8}.ink{fill:#111b22}.accent{fill:#1748ba}
+.curve{stroke:#1748ba}.trace{stroke:#111b22}.halo{stroke:#f2f5f8}
+.muted{fill:#47586a}.rule{stroke:#cdd6e0}.base{stroke:#66788b}.band{fill:#dce6fb}
+@media(prefers-color-scheme:dark){
+text,.ink{fill:#f1f5f9}.paper{fill:#11181e}.accent{fill:#a7c8ff}
+.curve{stroke:#a7c8ff}.trace{stroke:#f1f5f9}.halo{stroke:#11181e}
+.muted{fill:#bac8d5}.rule{stroke:#364550}.base{stroke:#93a3b2}.band{fill:#234069}
+}
+</style>
+<rect class="paper" width="540" height="844"/>
+<text class="accent" x="30" y="44" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0">A</text>
+<text class="ink" x="68" y="44" font-size="25" font-weight="700" text-anchor="start" letter-spacing="-0.6">Rescaling sweep</text>
+<text class="muted" x="30" y="77" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Validation cross-entropy  ·  30 seeds per scale</text>
+<path class="rule" d="M79 291.85L497 291.85" stroke-width="1"/>
+<text class="muted" x="66" y="297.85" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">2.10</text>
+<path class="rule" d="M79 231.35L497 231.35" stroke-width="1"/>
+<text class="muted" x="66" y="237.35" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">2.15</text>
+<path class="rule" d="M79 170.85L497 170.85" stroke-width="1"/>
+<text class="muted" x="66" y="176.85" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">2.20</text>
+<path class="rule" d="M79 110.35L497 110.35" stroke-width="1"/>
+<text class="muted" x="66" y="116.35" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">2.25</text>
+<path class="trace" d="M83 192.05L83 172.51" stroke-width="2.2"/>
+<path class="trace" d="M77 192.05L89 192.05" stroke-width="2"/>
+<path class="trace" d="M77 172.51L89 172.51" stroke-width="2"/>
+<circle class="ink" cx="83" cy="182.28" r="5"/>
+<path class="trace" d="M164.2 276.41L164.2 265.71" stroke-width="2.2"/>
+<path class="trace" d="M158.2 276.41L170.2 276.41" stroke-width="2"/>
+<path class="trace" d="M158.2 265.71L170.2 265.71" stroke-width="2"/>
+<circle class="ink" cx="164.2" cy="271.06" r="5"/>
+<path class="curve" d="M204.8 288.21L204.8 280.9" stroke-width="2.2"/>
+<path class="curve" d="M198.8 288.21L210.8 288.21" stroke-width="2"/>
+<path class="curve" d="M198.8 280.9L210.8 280.9" stroke-width="2"/>
+<circle class="accent" cx="204.8" cy="284.56" r="5"/>
+<circle class="curve" cx="204.8" cy="284.56" r="10" fill="none" stroke-width="2.3"/>
+<text class="accent" x="204.8" y="317.56" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="0">−0.075</text>
+<path class="trace" d="M245.4 282.59L245.4 276.91" stroke-width="2.2"/>
+<path class="trace" d="M239.4 282.59L251.4 282.59" stroke-width="2"/>
+<path class="trace" d="M239.4 276.91L251.4 276.91" stroke-width="2"/>
+<circle class="ink" cx="245.4" cy="279.75" r="5"/>
+<path class="trace" d="M286 268.19L286 263.38" stroke-width="2.2"/>
+<path class="trace" d="M280 268.19L292 268.19" stroke-width="2"/>
+<path class="trace" d="M280 263.38L292 263.38" stroke-width="2"/>
+<circle class="ink" cx="286" cy="265.79" r="5"/>
+<path class="trace" d="M326.6 254.16L326.6 249.33" stroke-width="2.2"/>
+<path class="trace" d="M320.6 254.16L332.6 254.16" stroke-width="2"/>
+<path class="trace" d="M320.6 249.33L332.6 249.33" stroke-width="2"/>
+<circle class="ink" cx="326.6" cy="251.74" r="5"/>
+<text class="muted" x="328.6" y="239.74" font-size="18" font-weight="400" text-anchor="middle" letter-spacing="0">Baseline</text>
+<path class="trace" d="M407.8 229.19L407.8 221.71" stroke-width="2.2"/>
+<path class="trace" d="M401.8 229.19L413.8 229.19" stroke-width="2"/>
+<path class="trace" d="M401.8 221.71L413.8 221.71" stroke-width="2"/>
+<circle class="ink" cx="407.8" cy="225.45" r="5"/>
+<path class="trace" d="M489 132.99L489 108.97" stroke-width="2.2"/>
+<path class="trace" d="M483 132.99L495 132.99" stroke-width="2"/>
+<path class="trace" d="M483 108.97L495 108.97" stroke-width="2"/>
+<circle class="ink" cx="489" cy="120.98" r="5"/>
+<path class="base" d="M79 330L497 330" stroke-width="1.4"/>
+<path class="base" d="M83 330L83 336" stroke-width="1"/>
+<text class="muted" x="83" y="356" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0">−0.15</text>
+<path class="base" d="M164.2 330L164.2 336" stroke-width="1"/>
+<text class="muted" x="164.2" y="356" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0">−0.10</text>
+<path class="base" d="M245.4 330L245.4 336" stroke-width="1"/>
+<text class="muted" x="245.4" y="356" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0">−0.05</text>
+<path class="base" d="M326.6 330L326.6 336" stroke-width="1"/>
+<text class="muted" x="326.6" y="356" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0">0</text>
+<path class="base" d="M407.8 330L407.8 336" stroke-width="1"/>
+<text class="muted" x="407.8" y="356" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0">0.05</text>
+<path class="base" d="M489 330L489 336" stroke-width="1"/>
+<text class="muted" x="489" y="356" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0">0.10</text>
+<text class="ink" x="287" y="392" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">Log scale per intervention</text>
+<path class="rule" d="M28 422L512 422" stroke-width="1"/>
+<g transform="translate(0 422)">
+<text class="accent" x="30" y="44" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0">B</text>
+<text class="ink" x="68" y="44" font-size="25" font-weight="700" text-anchor="start" letter-spacing="-0.6">New-seed confirmation</text>
+<text class="muted" x="30" y="77" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Paired loss difference  ·  −0.075 versus 0</text>
+<path class="base" d="M78 108L501 108" stroke-width="1"/>
+<text class="muted" x="67" y="114" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">0</text>
+<path class="rule" d="M78 150.7L501 150.7" stroke-width="1"/>
+<text class="muted" x="67" y="156.7" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">−0.01</text>
+<path class="rule" d="M78 193.4L501 193.4" stroke-width="1"/>
+<text class="muted" x="67" y="199.4" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">−0.02</text>
+<path class="rule" d="M78 236.1L501 236.1" stroke-width="1"/>
+<text class="muted" x="67" y="242.1" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">−0.03</text>
+<path class="rule" d="M78 278.8L501 278.8" stroke-width="1"/>
+<text class="muted" x="67" y="284.8" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">−0.04</text>
+<path class="rule" d="M78 321.5L501 321.5" stroke-width="1"/>
+<text class="muted" x="67" y="327.5" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">−0.05</text>
+<rect class="band" x="78" y="192.75" width="423" height="33.5"/>
+<path class="curve" d="M78 209.5L501 209.5" stroke-width="2"/>
+<circle class="ink halo" cx="84" cy="289.08" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="98.14" cy="281.38" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="112.28" cy="279.23" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="126.41" cy="271.98" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="140.55" cy="256.19" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="154.69" cy="245.49" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="168.83" cy="244.84" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="182.97" cy="236.02" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="197.1" cy="235.51" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="211.24" cy="231.76" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="225.38" cy="222.71" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="239.52" cy="221.53" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="253.66" cy="217.25" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="267.79" cy="215.96" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="281.93" cy="214.3" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="296.07" cy="210.66" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="310.21" cy="210.04" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="324.34" cy="206.39" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="338.48" cy="198.92" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="352.62" cy="198.44" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="366.76" cy="195.09" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="380.9" cy="185.88" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="395.03" cy="183.18" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="409.17" cy="176.07" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="423.31" cy="172.01" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="437.45" cy="150.34" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="451.59" cy="142.28" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="465.72" cy="139.36" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="479.86" cy="134.31" r="5" stroke-width="1.4"/>
+<circle class="ink halo" cx="494" cy="118.83" r="5" stroke-width="1.4"/>
+<text class="accent" x="94" y="184" font-size="20" font-weight="700" text-anchor="start" letter-spacing="0">Mean −0.023771</text>
+<text class="ink" x="287" y="358" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0">30 of 30 pairs below zero</text>
+<text class="ink" x="287" y="392" font-size="19" font-weight="400" text-anchor="middle" letter-spacing="0">Seed pairs ordered by difference</text>
+</g>
+</svg>
