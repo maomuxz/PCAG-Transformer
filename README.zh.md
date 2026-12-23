@@ -15,7 +15,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 ## 代表成果
 
-更新于 2026 年 12 月 23 日。两项训练实验分别测量峰值显存和达到同一验证目标的时间。另一项数学结果回答一个更基础的问题，预测未来更新至少要保留多少历史信息？
+更新于 2026 年 12 月 23 日。两项训练实验分别测量峰值显存和达到同一验证目标的时间。我们也从数学上研究了预测未来更新至少要保留多少历史信息。
 
 ### Transformer 峰值显存减少
 
@@ -25,11 +25,11 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 [对比不同输出层实现](REPRODUCIBILITY.md#word-level-transformer)
 
-### 稠密 MLP 峰值显存减少
+### 合成 MLP 峰值显存减少
 
 **0.462 GiB**
 
-批量 2,048，反向传播时即时更新权重，两矩合计用 32 位存储。相对融合 AdamW，分配峰值降低 24.91%，达标时间缩短 8.73%–10.49%。30 个验证点中有 8 个损失升高，均在 0.001 纳特的容差内。
+在批量 2,048 的稠密 MLP 中，反向传播时即时更新权重，两矩合计占 32 位。相对融合 AdamW，分配峰值降低 24.91%，达标时间缩短 8.73%–10.49%。30 个验证点中有 8 个损失升高，均在 0.001 纳特的容差内。
 
 [查看质量变化和对照](REPRODUCIBILITY.md#dense-mlp)
 
@@ -49,7 +49,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 **微分几何 · 群作用**　设群 G 作用于参数空间 Θ 且保持网络函数不变。怎样同步变换优化器状态，让训练动力学能在商空间 Θ/G 上定义？
 
-**条件结论**　[可逆线性换坐标的 Momentum 推导](EVIDENCE.md#conjugacy)表明，同步变换梯度型动量和预条件矩阵，可以逐步复原参考轨迹。若完整更新共轭且函数保持不变，每一步预测都相同。[仅搬运动量](EVIDENCE.md#conjugacy)可能失效。
+**条件结论**　[可逆线性换坐标的 Momentum 推导](EVIDENCE.md#conjugacy)表明，同步变换梯度型动量和预条件矩阵，可以逐步复原参考轨迹。若完整更新共轭且函数保持不变，每一步预测都相同。[仅搬运动量](EVIDENCE.md#conjugacy)可能失效。在一个七路径构造中，用 5 位选择缩放和 4 位的最坏平方误差相同，[6 位才有严格改善](EVIDENCE.md#conjugacy)。
 
 **我们猜想**，只保持干预当下的函数，主动选择改变后续更新的等价表示，可以在相同预算下优于逐层调过学习率的对照。
 
@@ -57,7 +57,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 **信息论 · 动力系统 · 可观测性**　给定参数、梯度和有限维历史，哪些未来轨迹仍无法区分？允许预测误差后，最少需要保留多少信息？
 
-**反例与下界**　[两条可达的动量历史](EVIDENCE.md#state-and-observation)有相同的当前参数、梯度、输出和动量绝对值，却要求不同的最优缩放。对这对历史，补一位符号即可选对。[另一个 Adam 下界](EVIDENCE.md#state-and-observation)表明，两步梯度可在全空间独立变化时，即使已知一阶矩，精确恢复二阶矩仍可能需要与参数等维的连续编码。
+**反例与下界**　[两条可达的动量历史](EVIDENCE.md#state-and-observation)有相同的当前参数、梯度、输出和动量绝对值，却要求不同的最优缩放。对这对历史，补一位符号即可选对。[另一个 Adam 下界](EVIDENCE.md#state-and-observation)表明，两步梯度可在全空间独立变化时，即使已知一阶矩，精确恢复二阶矩仍可能需要与参数等维的连续编码。在[两步标量预测问题](EVIDENCE.md#adamw-memory-staircase)中，容差从 10⁻⁶ 连续减半两次，最少位数从 27 升到 29、31。
 
 **我们猜想**，[四步二元目标下的编码差距](EVIDENCE.md#state-and-observation)在更长时窗内仍可保持。给定容差，选对动作可能比恢复全部读数需要更少信息。
 
@@ -65,7 +65,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 **泛函分析 · 算子理论**　从 K<sub>t</sub> = J<sub>t</sub> P<sub>t</sub> J<sub>t</sub><sup>⊤</sup> 出发，研究过去的梯度如何经 Momentum 或 Adam 影响今天的函数更新。J<sub>t</sub> 是输出对参数的雅可比矩阵，P<sub>t</sub> 是当步预条件矩阵。
 
-**解析边界**　[跨时核推导与勘误](EVIDENCE.md#time-dependent-operators)给出零初始动量的精确历史展开。当前雅可比一般只给出非线性输出的一阶变化。跨越 ReLU 折点时，有限步变化要沿路径分段计算。
+**解析边界**　[跨时核推导与勘误](EVIDENCE.md#time-dependent-operators)给出零初始动量的精确历史展开。当前雅可比一般只给出非线性输出的一阶变化。跨越 ReLU 折点时，有限步变化要沿路径分段计算。在[二次损失的反馈反例](EVIDENCE.md#when-gradients-depend-on-the-model)中，不足 3.47 × 10⁻⁸ 的权重差，经下一次更新就超过了 0.0015。
 
 **我们猜想**，在雅可比漂移与历史尾项都可控的区间内，截断跨时算子能给出可计算的预测误差界，并比瞬时核更早识别不稳定的更新。
 
@@ -73,7 +73,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 **信息几何 · 泛函分析**　从 ψ = √p · e<sup>iφ</sup> 出发，考察 Fisher 度量、Fubini–Study 度量、密度算子与规范自由度。哪些相位信息真正可观测？
 
-**度量恒等式**　在固定正支撑和射线角归一化下，[Fubini–Study 线元的平方](EVIDENCE.md#hilbert-geometry)等于 Fisher–Rao 线元平方的四分之一加上相位微分的加权方差。[只读实部](EVIDENCE.md#hilbert-geometry)仍可能分不清共轭相位。
+**度量恒等式**　在固定正支撑和射线角归一化下，[Fubini–Study 线元的平方](EVIDENCE.md#hilbert-geometry)等于 Fisher–Rao 线元平方的四分之一加上相位微分的加权方差。[只读实部](EVIDENCE.md#hilbert-geometry)仍可能分不清共轭相位。一次反向传播的对照显示，[改用 √p 编码](EVIDENCE.md#hilbert-geometry)在 8 位下减小了梯度误差，在 BF16 下却增大了误差。
 
 **我们猜想**，当相对相位可辨识时，加入相位一致性约束能提高损失变化的预测精度。对照是容量与读出成本相同的无约束双实通道模型。
 
@@ -81,7 +81,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 **复分析 · 谱理论 · 控制论**　极点、相位和阻尼如何影响振荡记忆？谱半径预测的长期行为，与非正规算子的短期放大能相差多远？
 
-**反例**　[两个固定递推](EVIDENCE.md#spectral-dynamics)的谱半径均为 1/√2，交替执行却会发散。这里的复数递推也可用[两个实通道](EVIDENCE.md#spectral-dynamics)精确表示，比较时必须计入两个通道的成本。
+**反例**　[两个固定递推](EVIDENCE.md#spectral-dynamics)的谱半径均为 1/√2，交替执行却会发散。这里的复数递推也可用[两个实通道](EVIDENCE.md#spectral-dynamics)精确表示，比较时必须计入两个通道的成本。在相同的欧氏误差容限下，两个同谱系统预测两次读数却分别[需要 1 位与 8 位](EVIDENCE.md#spectral-dynamics)。
 
 **我们猜想**，在具有持续旋转分量的梯度场上，控制瞬态放大的振荡记忆能比调优后的单缓冲实动量更快达到同一目标。
 
@@ -89,7 +89,7 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 **图论 · 几何 · 变分法**　把等价表示之间的移动写成连续控制问题。在保持当前网络函数的约束下，能否用尺度与相位的耦合改变未来学习，并为选择给出最优性证书？
 
-**条件定理**　在[加权相位图](EVIDENCE.md#feedback)上，逐边最优相位差能同时实现，当且仅当它们沿每条环路的有向和模 2π 为零。可分解权重且相位偏移为势差的完全图还有精确全局能量下界。这个结论只覆盖图上的能量。
+**条件定理**　在[加权相位图](EVIDENCE.md#feedback)上，逐边最优相位差能同时实现，当且仅当它们沿每条环路的有向和模 2π 为零。可分解权重且相位偏移为势差的完全图还有精确全局能量下界。这个结论只覆盖图上的能量。在另一个[双读出端控制问题](EVIDENCE.md#shared-information-and-tensor-geometry)中，改变尺度规则后，张量的三个展平秩不变，最低通信成本却发生了变化。
 
 **我们猜想**，结合环路不变量和有限步损失的局部模型，可以筛出有可验证改善下界的控制动作。扣除观测和切换费用后，能否胜过固定策略仍待实测。
 

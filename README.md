@@ -25,11 +25,11 @@ On a word-level Transformer, fusing cross-entropy and reusing the logit buffer f
 
 [Compare output-layer baselines](REPRODUCIBILITY.md#word-level-transformer)
 
-### Dense MLP peak memory saved
+### Synthetic MLP peak memory saved
 
 **0.462 GiB**
 
-At batch size 2,048, updating weights during backpropagation and storing both moments in 32 bits cut peak allocation by 24.91% versus fused AdamW. Time to target fell by 8.73–10.49%. Loss rose at 8 of 30 checks, within the 0.001 nat tolerance.
+In a dense MLP at batch size 2,048, updating weights during backpropagation and storing both moments in 32 bits cut peak allocation by 24.91% versus fused AdamW. Time to target fell by 8.73–10.49%. Loss rose at 8 of 30 checks, within the 0.001-nat tolerance.
 
 [Inspect the quality trade-off](REPRODUCIBILITY.md#dense-mlp)
 
@@ -49,7 +49,7 @@ Our [240-run rescaling study](#rescaling-study) motivates six questions about se
 
 **Differential geometry · Group actions**　Let a group G act on parameter space Θ while preserving the network function. How must optimizer state transform for the dynamics to descend to the quotient Θ/G?
 
-**Conditional result.** Under an [invertible linear change of coordinates](EVIDENCE.md#conjugacy), transporting both the momentum covector and the preconditioner can reproduce the reference trajectory. Function-preserving conjugacy of the full update implies identical predictions at every step. [Transporting only momentum](EVIDENCE.md#conjugacy) can fail.
+**Conditional result.** Under an [invertible linear change of coordinates](EVIDENCE.md#conjugacy), transporting both the momentum covector and the preconditioner can reproduce the reference trajectory. Function-preserving conjugacy of the full update implies identical predictions at every step. [Transporting only momentum](EVIDENCE.md#conjugacy) can fail. In a seven-path example, five bits select no better rescaling than four under worst-case squared error. [Six bits improve it](EVIDENCE.md#conjugacy).
 
 **We conjecture** that preserving the function only at intervention time and choosing a representative that changes future updates can outperform tuned layer-wise learning rates at matched cost.
 
@@ -57,7 +57,7 @@ Our [240-run rescaling study](#rescaling-study) motivates six questions about se
 
 **Information theory · Dynamical systems · Observability**　Which future trajectories remain indistinguishable given current parameters, gradients and a finite-dimensional history? How does prediction tolerance change the required memory?
 
-**Counterexample and bound.** [Two reachable histories](EVIDENCE.md#state-and-observation) agree on weights, gradient, output and momentum magnitudes but require different optimal rescalings. One sign bit resolves this pair. A [separate Adam bound](EVIDENCE.md#state-and-observation) shows that with two freely varying full-dimensional gradients, exact second-moment recovery can require a continuous code as large as the parameter vector even given the first moment.
+**Counterexample and bound.** [Two reachable histories](EVIDENCE.md#state-and-observation) agree on weights, gradient, output and momentum magnitudes but require different optimal rescalings. One sign bit resolves this pair. A [separate Adam bound](EVIDENCE.md#state-and-observation) shows that with two freely varying full-dimensional gradients, exact second-moment recovery can require a continuous code as large as the parameter vector even given the first moment. For a [two-step scalar prediction problem](EVIDENCE.md#adamw-memory-staircase), the minimum rises from 27 to 29 to 31 bits as the error limit halves twice from 10⁻⁶.
 
 **We conjecture** that the [four-step coding gap for binary targets](EVIDENCE.md#state-and-observation) persists at longer horizons. Choosing an action within tolerance may require fewer bits than recovering all readouts.
 
@@ -65,7 +65,7 @@ Our [240-run rescaling study](#rescaling-study) motivates six questions about se
 
 **Functional analysis · Operator theory**　Starting from K<sub>t</sub> = J<sub>t</sub> P<sub>t</sub> J<sub>t</sub><sup>⊤</sup>, how do past gradients in Momentum and Adam shape the current function update? Here J<sub>t</sub> is the output Jacobian and P<sub>t</sub> is the current preconditioner.
 
-**Analytic limit.** The [cross-time expansion and corrections](EVIDENCE.md#time-dependent-operators) give an exact momentum history sum in parameter space for a zero initial buffer. The current Jacobian generally gives only a first-order change in nonlinear outputs. A finite step crossing ReLU boundaries requires piecewise integration.
+**Analytic limit.** The [cross-time expansion and corrections](EVIDENCE.md#time-dependent-operators) give an exact momentum history sum in parameter space for a zero initial buffer. The current Jacobian generally gives only a first-order change in nonlinear outputs. A finite step crossing ReLU boundaries requires piecewise integration. In a [quadratic feedback example](EVIDENCE.md#when-gradients-depend-on-the-model), a weight difference below 3.47 × 10⁻⁸ grew past 0.0015 in one more update.
 
 **We conjecture** that when Jacobian drift and the discarded history tail are controlled, a truncated cross-time operator can bound prediction error and flag instability sooner than the instantaneous kernel.
 
@@ -73,7 +73,7 @@ Our [240-run rescaling study](#rescaling-study) motivates six questions about se
 
 **Information geometry · Functional analysis**　With ψ = √p · e<sup>iφ</sup>, how do the Fisher and Fubini–Study metrics, density operators and gauge freedom determine which phases are observable?
 
-**Metric identity.** On fixed positive support with the ray-angle convention, the [squared Fubini–Study line element](EVIDENCE.md#hilbert-geometry) is one quarter of its Fisher–Rao counterpart plus the weighted variance of phase differentials. [Real-only measurements](EVIDENCE.md#hilbert-geometry) can leave conjugate phases indistinguishable.
+**Metric identity.** On fixed positive support with the ray-angle convention, the [squared Fubini–Study line element](EVIDENCE.md#hilbert-geometry) is one quarter of its Fisher–Rao counterpart plus the weighted variance of phase differentials. [Real-only measurements](EVIDENCE.md#hilbert-geometry) can leave conjugate phases indistinguishable. In one backward pass, [encoding √p](EVIDENCE.md#hilbert-geometry) reduced gradient error at eight bits and increased it in BF16.
 
 **We conjecture** that, on tasks with identifiable relative phases, a phase-consistency constraint improves loss-change prediction over an unconstrained two-real-channel model at equal capacity and readout cost.
 
@@ -81,7 +81,7 @@ Our [240-run rescaling study](#rescaling-study) motivates six questions about se
 
 **Complex analysis · Spectral theory · Control theory**　How do poles, phase and damping shape oscillatory memory? How large can nonnormal transient amplification be when the asymptotic spectrum predicts decay?
 
-**Counterexample.** [Two fixed recurrences](EVIDENCE.md#spectral-dynamics) each have spectral radius 1/√2, yet their alternating product diverges. The complex momentum rule has an [exact two-real-channel realization](EVIDENCE.md#spectral-dynamics). Its cost includes both channels.
+**Counterexample.** [Two fixed recurrences](EVIDENCE.md#spectral-dynamics) each have spectral radius 1/√2, yet their alternating product diverges. The complex momentum rule has an [exact two-real-channel realization](EVIDENCE.md#spectral-dynamics). Its cost includes both channels. Two systems with identical eigenvalues can require [one or eight bits](EVIDENCE.md#spectral-dynamics) to predict a pair of observations at the same Euclidean tolerance.
 
 **We conjecture** that on gradient fields with sustained rotation, oscillatory memory with controlled transient growth can reach a target sooner than tuned single-buffer real momentum.
 
@@ -89,7 +89,7 @@ Our [240-run rescaling study](#rescaling-study) motivates six questions about se
 
 **Graph theory · Geometry · Calculus of variations**　Treat motion among equivalent representations as constrained continuous control. Can scale and phase change future learning while preserving the present function, with a certificate of optimality?
 
-**Conditional theorem.** On a [weighted phase graph](EVIDENCE.md#feedback), edgewise optimal differences are simultaneously attainable exactly when their oriented sum vanishes modulo 2π on every cycle. Complete graphs with factorable weights and potential-difference offsets admit an exact global energy bound. This result concerns graph energy alone.
+**Conditional theorem.** On a [weighted phase graph](EVIDENCE.md#feedback), edgewise optimal differences are simultaneously attainable exactly when their oriented sum vanishes modulo 2π on every cycle. Complete graphs with factorable weights and potential-difference offsets admit an exact global energy bound. This result concerns graph energy alone. For a separate [two-reader control problem](EVIDENCE.md#shared-information-and-tensor-geometry), changing the scale rule changed the least communication cost even at identical tensor flattening ranks.
 
 **We conjecture** that combining cycle invariants with a local model of finite-horizon loss can identify actions with a certified improvement bound. Whether these beat a fixed policy after observation and switching costs remains open.
 
