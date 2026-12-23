@@ -1,6 +1,6 @@
 # ![PCAG · 预测控制与自适应几何 · 二次目标上的 45 条动量轨迹](docs/figures/momentum.svg)
 
-**[项目官网](https://pcag-lab.org/zh/)** · [English](README.md) · [六个方向](#研究框架) · [实验](#缩放实验) · [成本](#训练成本) · [复核](#复核方法) · [合作](#开放问题与合作)
+**[项目官网](https://pcag-lab.org/zh/)** · [English](README.md) · [成果](#代表成果) · [六个方向](#研究框架) · [实验](#缩放实验) · [成本](#训练成本) · [复核](#复核方法) · [合作](#开放问题与合作)
 
 **PCAG（预测控制与自适应几何）** 旨在为神经网络优化动力学建立统一的几何与信息论框架。
 
@@ -12,6 +12,34 @@
 Our PCAG research project aims to develop a unified geometric and information-theoretic framework for neural optimization dynamics. We model optimizers as stateful dynamical systems evolving across parameter spaces, equivalence classes of network representations, and function spaces under finite information and computational constraints. The central challenge is to characterize how symmetry, geometry, internal memory, and observability jointly determine learning trajectories, and to derive principled mechanisms for selecting more effective trajectories. Our approach integrates quotient geometry and equivariant state transport, time-dependent operators in function space, information-theoretic lower bounds on optimizer memory, Hilbert-space representations of probability, spectral analysis of complex-valued dynamics, and geometry-aware feedback control. A completed 240-run controlled experiment on function-preserving parameter rescaling provides an empirical starting point. We seek to extend this evidence into rigorous theorems, falsifiable conjectures, counterexamples, and reproducible algorithms evaluated against established optimizers under matched computational budgets.
 
 </details>
+
+## 代表成果
+
+更新于 2026 年 12 月 23 日。两项训练实验分别测量峰值显存和达到同一验证目标的时间。另一项数学结果回答一个更基础的问题，预测未来更新至少要保留多少历史信息？
+
+### Transformer 峰值显存减少
+
+**1.240 GiB**
+
+在词级 Transformer 上，融合交叉熵并复用输出缓冲区存放梯度。相对原生全宽交叉熵，分配峰值降低 64.93%，达标时间缩短 49.76%–51.42%。五个种子共 40 个验证点的损失全部相同。
+
+[对比不同输出层实现](REPRODUCIBILITY.md#word-level-transformer)
+
+### 稠密 MLP 峰值显存减少
+
+**0.462 GiB**
+
+批量 2,048，反向传播时即时更新权重，两矩合计用 32 位存储。相对融合 AdamW，分配峰值降低 24.91%，达标时间缩短 8.73%–10.49%。30 个验证点中有 8 个损失升高，均在 0.001 纳特的容差内。
+
+[查看质量变化和对照](REPRODUCIBILITY.md#dense-mlp)
+
+### 预测两步更新的最少信息量
+
+**27 位**
+
+在指定的标量 AdamW 历史集合上，看到未来两个梯度前只发一次消息，要让两步权重预测误差都不超过 10⁻⁶，恰需 27 位。实际训练用的是另一种逐步更新的编码。
+
+[查看定理条件与上下界](EVIDENCE.md#adamw-memory-staircase)
 
 ## 研究框架
 
@@ -88,6 +116,27 @@ Our PCAG research project aims to develop a unified geometric and information-th
 
 在同一质量目标下，能否减少 GPU 计算、加快优化器更新、降低峰值显存？我们分别核对可消去的运算、实测耗时和达到目标所需的步数。
 
+### 大批量训练
+
+Transformer 的主要节省来自输出层。MLP 的显存收益主要来自减少优化器两矩的存储位数。**已有融合交叉熵时，单独复用缓冲区没有稳定提速。已有即时更新时，单独压缩两矩也没有稳定提速。**
+
+| 同一负载内的配对对照 | 分配峰值降低 | 达标节时，正序 / 反序 |
+|---|---:|---:|
+| Transformer · 全宽交叉熵 → 融合并原位写回 | 1.24017 GiB | 49.76% / 51.42% |
+| Transformer · 1,024 行分块 → 融合并原位写回 | 0.08399 GiB | 49.78% / 51.19% |
+| Transformer · 融合且另存梯度 → 原位写回 | 0.24023 GiB | −0.96% / 2.95% |
+| MLP · 融合 AdamW → 反向时即时更新 | 0.08643 GiB | 6.43% / 9.78% |
+| MLP · 融合 AdamW → 即时更新并将两矩压到 32 位 | 0.46192 GiB | 10.49% / 8.73% |
+| MLP · 全状态即时更新 → 再压缩两矩 | 0.37549 GiB | 4.34% / −1.16% |
+
+每行用同一组五个种子，按正反两种顺序运行。节时为负表示更慢。计时包含训练、验证与同步。各行节省不能相加。
+
+**质量边界**　Transformer 在第 12 步确认达标，其中一个种子在五条记录一致的路径上都于第 32 步再次超出阈值。合成 MLP 在第 16 步确认达标。压缩两矩后，验证损失最大增加 0.00059509 纳特。如果要求每个点都不升高，这一方案就不能通过。
+
+[测量值与实验协议](REPRODUCIBILITY.md#large-batch-training) · [优化器信息下界](EVIDENCE.md#adamw-memory-staircase) · [算术复核](REPRODUCIBILITY.md#public-checks)
+
+### 早期对照
+
 **Transformer 实测**　我们在固定硬件配置下，使用字符级文本语料训练 Transformer。每次更新处理 16,384 个位置，所有位置都参与监督。三个留出种子都在第 48 步确认达标。各配置内验证曲线一致，抽查的参数、梯度和优化器两矩指纹一致。
 
 | 微批与直接对照 | 张量峰值降低 | 达标 GPU 时间 |
@@ -119,7 +168,10 @@ Our PCAG research project aims to develop a unified geometric and information-th
 - **对称性与状态**　[Path-SGD](https://arxiv.org/abs/1506.02617) · [利用参数对称性优化](https://arxiv.org/abs/2305.13404) · [Adam](https://arxiv.org/abs/1412.6980)
 - **函数与观测**　[神经切线核](https://arxiv.org/abs/1806.07572) · [极化与相位恢复](https://arxiv.org/abs/1210.7752) · [角同步](https://arxiv.org/abs/0905.3174)
 - **谱与控制**　[Complex Momentum](https://proceedings.mlr.press/v151/lorraine22a.html) · [瞬态放大](https://arxiv.org/abs/2103.08017) · [用控制理论分析优化算法](https://arxiv.org/abs/1408.3595)
+- **信息共享**　[算术张量几何](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L219-L269) · [两个读出端的例子](EVIDENCE.md#shared-information-and-tensor-geometry)
 - **计算与存储**　[Checkmate](https://arxiv.org/abs/1910.02653) · [选择性重算](https://arxiv.org/abs/2205.05198) · [FlashAttention 原位旋转](https://github.com/Dao-AILab/flash-attention/blob/main/flash_attn/layers/rotary.py)
+- **输出层计算**　[Liger Kernel](https://arxiv.org/abs/2410.10989) · [Cut Cross-Entropy](https://arxiv.org/abs/2411.09009)
+- **优化器存储**　[AdamW](https://arxiv.org/abs/1711.05101) · [在反向传播中执行更新](https://docs.pytorch.org/tutorials/intermediate/optimizer_step_in_backward_tutorial.html) · [8 位优化器](https://arxiv.org/abs/2110.02861) · [ReAdam](https://arxiv.org/abs/2612.29311)
 
 [断言与反例](EVIDENCE.md) · [实测结果和适用范围](REPRODUCIBILITY.md)
 
@@ -130,8 +182,9 @@ Our PCAG research project aims to develop a unified geometric and information-th
 ## 开放问题与合作
 
 1. **状态搬运**　保持函数不变的重缩放，能否在新语料上优于按层调过学习率的同预算对照？
-2. **峰值显存**　序列更长、层数更多时，能否在同一强基线上同时降低分配峰值、保持速度和验证质量？
+2. **峰值显存**　序列更长、层数更多时，能否在已有高效输出层的基础上同时降低峰值、加快训练并保持验证质量？
 3. **反馈价值**　扣除观测成本后，读当前状态是否优于提前排好的切换计划？[已有配对实验](EVIDENCE.md#feedback)尚未显示稳定优势。
+4. **优化器状态**　当模型自己改变下一步梯度时，[两步预测的位数界](EVIDENCE.md#adamw-memory-staircase)能否指导逐步重复量化？
 
 欢迎提供反例、独立复算或同预算对照。研究联系 [research@pcag-lab.org](mailto:research@pcag-lab.org) · [开放议题](https://github.com/maomuxz/PCAG-Transformer/issues)
 

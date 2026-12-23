@@ -1,6 +1,6 @@
 # ![PCAG · Predictive Control and Adaptive Geometry · 45 quadratic momentum modes](docs/figures/momentum.svg)
 
-**[Project website](https://pcag-lab.org/)** · [中文](README.zh.md) · [Research](#research-framework) · [Study](#rescaling-study) · [Cost](#training-cost) · [Verify](#reproduction) · [Contact](#open-questions-and-collaboration)
+**[Project website](https://pcag-lab.org/)** · [中文](README.zh.md) · [Results](#selected-results) · [Research](#research-framework) · [Study](#rescaling-study) · [Cost](#training-cost) · [Verify](#reproduction) · [Contact](#open-questions-and-collaboration)
 
 **PCAG aims to develop a unified geometric and information-theoretic framework for neural optimization dynamics.**
 
@@ -12,6 +12,34 @@ A single update moves through **parameter space**. Different weights may belong 
 Our PCAG research project aims to develop a unified geometric and information-theoretic framework for neural optimization dynamics. We model optimizers as stateful dynamical systems evolving across parameter spaces, equivalence classes of network representations, and function spaces under finite information and computational constraints. The central challenge is to characterize how symmetry, geometry, internal memory, and observability jointly determine learning trajectories, and to derive principled mechanisms for selecting more effective trajectories. Our approach integrates quotient geometry and equivariant state transport, time-dependent operators in function space, information-theoretic lower bounds on optimizer memory, Hilbert-space representations of probability, spectral analysis of complex-valued dynamics, and geometry-aware feedback control. A completed 240-run controlled experiment on function-preserving parameter rescaling provides an empirical starting point. We seek to extend this evidence into rigorous theorems, falsifiable conjectures, counterexamples, and reproducible algorithms evaluated against established optimizers under matched computational budgets.
 
 </details>
+
+## Selected results
+
+Updated 23 December 2026. Two training studies measure peak GPU allocation and time to the same validation target. A separate mathematical result asks how much of the past an optimizer must remember.
+
+### Transformer peak memory saved
+
+**1.240 GiB**
+
+On a word-level Transformer, fusing cross-entropy and reusing the logit buffer for gradients cut peak allocation by 64.93% versus full-width cross-entropy. Time to target fell by 49.76–51.42%. All 40 validation losses matched across five seeds.
+
+[Compare output-layer baselines](REPRODUCIBILITY.md#word-level-transformer)
+
+### Dense MLP peak memory saved
+
+**0.462 GiB**
+
+At batch size 2,048, updating weights during backpropagation and storing both moments in 32 bits cut peak allocation by 24.91% versus fused AdamW. Time to target fell by 8.73–10.49%. Loss rose at 8 of 30 checks, within the 0.001 nat tolerance.
+
+[Inspect the quality trade-off](REPRODUCIBILITY.md#dense-mlp)
+
+### Minimum message for two updates
+
+**27 bits**
+
+For a specified family of scalar AdamW histories, 27 bits are necessary and sufficient to predict two weights within 10⁻⁶. The encoder sends one message before learning either future gradient. The training study uses a different code.
+
+[See the assumptions and bounds](EVIDENCE.md#adamw-memory-staircase)
 
 ## Research framework
 
@@ -88,6 +116,27 @@ Both studies used the same validation text. The gain is at a fixed update count.
 
 Can we reduce GPU work, accelerate optimizer updates and lower peak memory at matched quality? We report arithmetic savings, elapsed time and updates to target separately.
 
+### Large-batch training
+
+On the Transformer, the largest saving came from the output layer. In the MLP, storing fewer bits for the optimizer moments accounted for most of the memory saving. **Buffer reuse alone did not consistently accelerate fused cross-entropy. Compressing moments alone did not consistently accelerate an optimizer already running during backpropagation.**
+
+| Paired change | Peak saved | Time saved, forward / reverse |
+|---|---:|---:|
+| Transformer · full cross-entropy → fused in-place | 1.24017 GiB | 49.76% / 51.42% |
+| Transformer · 1,024-row blocks → fused in-place | 0.08399 GiB | 49.78% / 51.19% |
+| Transformer · fused, separate gradient → in-place | 0.24023 GiB | −0.96% / 2.95% |
+| MLP · fused AdamW → update during backward | 0.08643 GiB | 6.43% / 9.78% |
+| MLP · fused AdamW → update during backward + 32-bit state | 0.46192 GiB | 10.49% / 8.73% |
+| MLP · update during backward → also compress moments | 0.37549 GiB | 4.34% / −1.16% |
+
+Each row compares the same five seeds in two orders. A negative value means a longer wait for the validation target. The times include training, validation and synchronization. Savings across rows cannot be added.
+
+**Quality.** Transformer runs confirmed the target at step 12. One seed went back above the threshold at step 32 on all five matching paths. The synthetic MLP confirmed at step 16. Compressing its moments raised validation loss by up to 0.00059509 nats. Requiring zero deterioration would rule out this version.
+
+[Measurements and protocol](REPRODUCIBILITY.md#large-batch-training) · [Optimizer memory bounds](EVIDENCE.md#adamw-memory-staircase) · [Arithmetic checks](REPRODUCIBILITY.md#public-checks)
+
+### Earlier comparisons
+
 **Transformer benchmark.** We trained a Transformer on a character-level text corpus under a fixed hardware configuration. Each update covered 16,384 positions, all supervised. All three held-out seeds confirmed the validation target at update 48. Within each configuration the validation curves and sampled fingerprints of weights, gradients and both optimizer moments matched.
 
 | Direct paired comparison | Peak saved | GPU time to target |
@@ -119,7 +168,10 @@ The packed path writes rotary adjoints directly into the projection gradient. Re
 - **Symmetry and state**　[Path-SGD](https://arxiv.org/abs/1506.02617) · [Parameter symmetries](https://arxiv.org/abs/2305.13404) · [Adam](https://arxiv.org/abs/1412.6980)
 - **Functions and observations**　[Neural tangent kernel](https://arxiv.org/abs/1806.07572) · [Phase retrieval](https://arxiv.org/abs/1210.7752) · [Angular synchronization](https://arxiv.org/abs/0905.3174)
 - **Spectra and control**　[Complex Momentum](https://proceedings.mlr.press/v151/lorraine22a.html) · [Transient growth](https://arxiv.org/abs/2103.08017) · [Control analysis of optimization](https://arxiv.org/abs/1408.3595)
+- **Information sharing**　[Arithmetic Tensor Geometry](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L219-L269) · [A two-reader example](EVIDENCE.md#shared-information-and-tensor-geometry)
 - **Compute and memory**　[Checkmate](https://arxiv.org/abs/1910.02653) · [Selective recomputation](https://arxiv.org/abs/2205.05198) · [In-place rotation in FlashAttention](https://github.com/Dao-AILab/flash-attention/blob/main/flash_attn/layers/rotary.py)
+- **Output-layer computation**　[Liger Kernel](https://arxiv.org/abs/2410.10989) · [Cut Cross-Entropy](https://arxiv.org/abs/2411.09009)
+- **Optimizer memory**　[AdamW](https://arxiv.org/abs/1711.05101) · [Optimizer step in backward](https://docs.pytorch.org/tutorials/intermediate/optimizer_step_in_backward_tutorial.html) · [8-bit optimizers](https://arxiv.org/abs/2110.02861) · [ReAdam](https://arxiv.org/abs/2612.29311)
 
 [Claims and counterexamples](EVIDENCE.md) · [Measurements and scope](REPRODUCIBILITY.md)
 
@@ -130,8 +182,9 @@ The [public checks](REPRODUCIBILITY.md#public-checks) verify the reported arithm
 ## Open questions and collaboration
 
 1. **State transport.** Does rescaling beat tuned layer-wise learning rates on new text at matched cost?
-2. **Memory.** Do both gains survive longer contexts, deeper networks and a strong baseline at matched validation quality?
+2. **Memory.** Can longer contexts and deeper networks retain both gains against an optimized output layer at matched validation quality?
 3. **Feedback.** Does observing the current state improve on a preplanned schedule after observation costs? [Paired trials](EVIDENCE.md#feedback) have yet to show a stable advantage.
+4. **Optimizer state.** Can a [two-step prediction bound](EVIDENCE.md#adamw-memory-staircase) guide repeated quantization when the model itself changes the next gradient?
 
 We welcome counterexamples, independent replications and matched-budget comparisons. [research@pcag-lab.org](mailto:research@pcag-lab.org) · [Open issues](https://github.com/maomuxz/PCAG-Transformer/issues)
 
